@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In — Percepta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060814;--cyan:#22d3ee;--magenta:#e879f9;--fg:#fff;--muted:#929292}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body,button,input{font-family:"Space Grotesk",system-ui,sans-serif}
+body{
+  min-height:100vh;color:var(--fg);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem 1.25rem;
+  background:
+    radial-gradient(ellipse 50% 40% at 20% 30%, rgba(232,121,249,.16), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 80% 70%, rgba(34,211,238,.14), transparent 55%),
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(37,99,235,.1), transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+.logo{display:inline-flex;align-items:center;gap:.55rem;color:#fff;text-decoration:none;font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.05rem;font-weight:500;letter-spacing:-.04em}
+.logo-mark{width:28px;height:28px;flex-shrink:0}
+.logo-word{line-height:1}
+.brand-row{display:flex;align-items:center;justify-content:center;gap:.65rem;margin-bottom:1.75rem}
+.panel{
+  width:100%;max-width:420px;padding:2rem 1.75rem 1.75rem;
+  background:rgba(13,18,36,.72);border:1px solid rgba(34,211,238,.18);
+  border-radius:16px;backdrop-filter:blur(16px);
+  box-shadow:0 0 60px rgba(232,121,249,.08),0 30px 80px rgba(0,0,0,.4);
+  position:relative;
+}
+.panel::before{content:'';position:absolute;top:0;left:0;width:18px;height:18px;border-top:1px solid var(--cyan);border-left:1px solid var(--cyan)}
+.panel::after{content:'';position:absolute;bottom:0;right:0;width:18px;height:18px;border-bottom:1px solid var(--magenta);border-right:1px solid var(--magenta)}
+h1{font-size:clamp(1.5rem,4vw,1.9rem);font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-align:center;margin-bottom:1.75rem}
+label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:.4rem;letter-spacing:.06em;text-transform:uppercase}
+.form-group{margin-bottom:1.1rem}
+input{
+  width:100%;padding:.9rem 1rem;border-radius:8px;
+  background:rgba(10,14,28,.85);border:1px solid rgba(255,255,255,.12);
+  color:#fff;font-size:.95rem;transition:border-color .2s,box-shadow .2s;
+}
+input:focus{outline:none;border-color:rgba(168,85,247,.7);box-shadow:0 0 0 3px rgba(168,85,247,.15)}
+.btn{
+  width:100%;margin-top:.5rem;padding:.95rem 1rem;cursor:pointer;color:#fff;
+  font-size:.85rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  background:linear-gradient(120deg,rgba(91,33,182,.55),rgba(14,116,144,.55));
+  border:1px solid rgba(34,211,238,.45);
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  transition:box-shadow .2s,transform .2s;
+}
+.btn:hover{box-shadow:0 0 28px rgba(34,211,238,.25);transform:translateY(-1px)}
+.links{text-align:center;margin-top:1.4rem;font-size:.875rem;color:var(--muted)}
+.links a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(34,211,238,.4)}
+.links a:hover{color:var(--cyan)}
+.back{display:block;text-align:center;margin-top:1.5rem;color:var(--muted);text-decoration:none;font-size:.85rem}
+.back:hover{color:#fff}
+
+.flow-map-btn{position:fixed;bottom:1.5rem;right:1.5rem;z-index:90;background:rgba(10,14,28,.92);border:1px solid rgba(34,211,238,.25);border-radius:999px;padding:.65rem 1rem;color:#fff;font:inherit;font-size:.8rem;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(10px)}
+.flow-map-btn:hover{border-color:#22d3ee;box-shadow:0 0 20px rgba(34,211,238,.25)}
+.flow-modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);align-items:center;justify-content:center;z-index:100;padding:1.5rem}
+.flow-modal-backdrop.open{display:flex}
+.flow-modal{width:min(520px,100%);background:#0d1224;border:1px solid rgba(34,211,238,.2);border-radius:14px;padding:1.35rem;color:#fff;font:inherit}
+.flow-modal h2{font-weight:600;margin:0 0 .35rem;font-size:1.15rem;letter-spacing:.02em}
+.flow-modal p{color:#929292;font-size:.85rem;margin:0 0 1rem}
+.flow-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1rem}
+.flow-grid a{color:#fff;text-decoration:none;padding:.85rem;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0a0e1a;font-size:.78rem;transition:border-color .2s}
+.flow-grid a:hover{border-color:#22d3ee}
+.flow-grid strong{display:block;color:#22d3ee;margin-bottom:.25rem;font-size:.7rem;letter-spacing:.08em}
+.flow-close{margin-left:auto;display:block;padding:.55rem .9rem;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+
+</style>
+</head>
+<body>
+<div>
+  <div class="brand-row">
+    <a href="landing-page.html" class="logo"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1.2" transform="rotate(60 16 16)"/>
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#e879f9" stroke-width="1.2" transform="rotate(-60 16 16)"/>
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1" opacity=".7"/>
+      <circle cx="16" cy="16" r="2.5" fill="#22d3ee"/>
+    </svg>
+    <span class="logo-word">percepta</span>
+  </a>
+  </div>
+  <div class="panel">
+    <h1>Log In</h1>
+    <form onsubmit="event.preventDefault(); window.location='dashboard.html';">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input id="username" type="text" placeholder="Your username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Your password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn">Log In</button>
+    </form>
+    <div class="links">Don&rsquo;t have an account? <a href="register.html">Register</a></div>
+    <a class="back" href="landing-page.html">← Back to home</a>
+  </div>
+</div>
+
+<button type="button" class="flow-map-btn" id="flow-open">→ Flow Map</button>
+<div class="flow-modal-backdrop" id="flow-modal" role="dialog" aria-modal="true">
+  <div class="flow-modal">
+    <h2>Flow map — jump to any screen</h2>
+    <p>All pages in this prototype. Use this to test out-of-order.</p>
+    <div class="flow-grid">
+      <a href="landing-page.html"><strong>01</strong>Landing / Onboarding</a>
+      <a href="register.html"><strong>02</strong>Admin Registration (6 steps)</a>
+      <a href="login.html"><strong>03</strong>Login</a>
+      <a href="your-pod.html"><strong>04</strong>Pods (Admin Dashboard)</a>
+      <a href="join.html"><strong>05</strong>Employee Registration</a>
+      <a href="dashboard.html"><strong>06</strong>Dashboard (Live + Alerts)</a>
+      <a href="history.html"><strong>07</strong>Alert History</a>
+      <a href="pod.html"><strong>08</strong>Our Pod / Meet the Team</a>
+    </div>
+    <button type="button" class="flow-close" id="flow-close">Close</button>
+  </div>
+</div>
+<script>
+(function(){
+  const fm=document.getElementById('flow-modal');
+  const open=document.getElementById('flow-open');
+  const close=document.getElementById('flow-close');
+  if(!fm||!open) return;
+  open.onclick=()=>fm.classList.add('open');
+  close&&(close.onclick=()=>fm.classList.remove('open'));
+  fm.onclick=e=>{if(e.target===fm)fm.classList.remove('open')};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')fm.classList.remove('open')});
+})();
+</script>
+
+</body>
+</html>

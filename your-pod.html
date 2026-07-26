@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Pod - Percepta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #060814;
+            --bg-2: #0a0e1a;
+            --bg-3: #0d1224;
+            --surface: rgba(13, 18, 36, 0.78);
+            --surface-2: #10162a;
+            --border: rgba(34, 211, 238, 0.14);
+            --text: #ffffff;
+            --muted: #929292;
+            --cyan: #22d3ee;
+            --magenta: #e879f9;
+            --pending: #f59e0b;
+            --active: #4ade80;
+            --danger: #f87171;
+            --green: #22c55e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Space Grotesk", system-ui, sans-serif;
+            background:
+                radial-gradient(ellipse 70% 50% at 0% 0%, rgba(34, 211, 238, 0.08), transparent 50%),
+                radial-gradient(ellipse 60% 45% at 100% 0%, rgba(232, 121, 249, 0.08), transparent 50%),
+                radial-gradient(ellipse 80% 60% at 50% 100%, rgba(37, 99, 235, 0.06), transparent 55%),
+                linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+        .atmos {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.5;
+        }
+        .orb-cyan {
+            width: min(520px, 42vw); height: min(520px, 42vw);
+            left: -12%; top: 6%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.5), transparent 70%);
+        }
+        .orb-magenta {
+            width: min(480px, 38vw); height: min(480px, 38vw);
+            right: -10%; top: 2%;
+            background: radial-gradient(circle, rgba(232, 121, 249, 0.45), transparent 70%);
+        }
+        .orb-cyan-2 {
+            width: min(420px, 36vw); height: min(420px, 36vw);
+            right: -8%; bottom: 8%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.3), transparent 70%);
+            opacity: 0.35;
+        }
+        .mesh {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(232, 121, 249, 0.025) 1px, transparent 1px);
+            background-size: 72px 72px;
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000, transparent 75%);
+            opacity: 0.65;
+        }
+
+        nav {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(6, 8, 20, 0.72);
+            backdrop-filter: blur(12px);
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: #fff;
+            text-decoration: none;
+            font-family: "Space Grotesk", system-ui, sans-serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: -0.04em;
+        }
+        .logo-mark { width: 28px; height: 28px; flex-shrink: 0; }
+        .logo-word { line-height: 1; }
+        .nav-right { display: flex; align-items: center; gap: 2rem; }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+        .nav-links a {
+            color: var(--muted);
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); }
+        .nav-links a.active {
+            text-decoration: underline;
+            text-underline-offset: 6px;
+            text-decoration-thickness: 1px;
+        }
+        .user-meta { color: var(--muted); font-size: 0.875rem; }
+        .user-meta a:hover { color: var(--text); }
+
+        main {
+            position: relative;
+            z-index: 1;
+            padding: 1.75rem 2rem 4rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .page-intro { min-width: 0; }
+        h1 {
+            font-size: clamp(1.75rem, 3vw, 2.25rem);
+            font-weight: 400;
+            letter-spacing: -0.03em;
+        }
+        .page-sub {
+            margin-top: 0.35rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+        .page-sub strong { color: var(--text); font-weight: 500; }
+        .invite {
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.7rem 1rem;
+            background: linear-gradient(120deg, rgba(91, 33, 182, 0.55), rgba(14, 116, 144, 0.55));
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .invite:hover {
+            box-shadow: 0 0 24px rgba(34, 211, 238, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .section-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin: 1.75rem 0 0.85rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.2s;
+        }
+        .card:hover { border-color: rgba(34, 211, 238, 0.28); }
+        .card small { display: block; color: var(--muted); font-size: 0.75rem; margin-bottom: 0.2rem; }
+        .card h3 { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.15rem; color: var(--text); }
+        .card .email { color: var(--muted); font-size: 0.8rem; }
+
+        .pill {
+            font-size: 0.75rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+        .pill.pending { border-color: var(--pending); color: var(--pending); }
+        .pill.active { border-color: var(--active); color: var(--active); }
+
+        .actions { display: flex; align-items: center; gap: 0.75rem; }
+        .remove {
+            color: var(--danger);
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+        .remove:hover { text-decoration: underline; opacity: 0.85; }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem 2rem;
+        }
+
+        .flow-map-btn {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: rgba(10, 14, 28, 0.92);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            border-radius: 999px;
+            padding: 0.65rem 1rem;
+            color: var(--text);
+            font-size: 0.85rem;
+            z-index: 40;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .flow-map-btn:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+        }
+
+        .modal-backdrop {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 100;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            width: min(480px, 100%);
+            background: var(--bg-3);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 14px;
+            padding: 1.35rem;
+        }
+        .modal h2 {
+            font-size: 1.25rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+        }
+        .modal p {
+            color: var(--muted);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+        .flow-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+        .flow-grid a {
+            display: block;
+            padding: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            background: var(--bg-2);
+            font-size: 0.8rem;
+            transition: border-color 0.2s;
+        }
+        .flow-grid a:hover { border-color: var(--cyan); }
+        .flow-grid strong {
+            display: block;
+            color: var(--cyan);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+        }
+        .modal-close {
+            display: block;
+            margin-left: auto;
+            padding: 0.55rem 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.85rem;
+        }
+
+        .invite-form input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-family: inherit;
+            margin-bottom: 0.75rem;
+        }
+        .invite-form input:focus {
+            outline: none;
+            border-color: var(--cyan);
+        }
+        .invite-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+        .empty-state {
+            border: 1px dashed rgba(34, 211, 238, 0.22);
+            border-radius: 12px;
+            padding: 1.1rem 1rem;
+            color: var(--muted);
+            font-size: 0.85rem;
+            font-weight: 300;
+            background: rgba(13, 18, 36, 0.4);
+        }
+        .btn-light {
+            background: linear-gradient(120deg, rgba(91, 33, 182, 0.55), rgba(14, 116, 144, 0.55));
+            color: #fff;
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            border-radius: 8px;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .btn-ghost {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 0.55rem 0.9rem;
+            color: var(--text);
+            font-size: 0.85rem;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            border-radius: 8px;
+            padding: 0.55rem 0.9rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .modal a.join-link {
+            color: var(--cyan);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 1.5rem;
+            transform: translateX(-50%) translateY(1rem);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.65rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.85rem;
+            z-index: 300;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            flex-shrink: 0;
+        }
+        .toast.warn .toast-dot { background: var(--pending); }
+
+        @media (max-width: 800px) {
+            .members-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            main { padding: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="atmos" aria-hidden="true">
+        <div class="orb orb-cyan"></div>
+        <div class="orb orb-magenta"></div>
+        <div class="orb orb-cyan-2"></div>
+        <div class="mesh"></div>
+    </div>
+
+    <nav>
+        <a href="dashboard.html" class="logo" aria-label="percepta dashboard">
+            <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1.2" transform="rotate(60 16 16)"/>
+                <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#e879f9" stroke-width="1.2" transform="rotate(-60 16 16)"/>
+                <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1" opacity=".7"/>
+                <circle cx="16" cy="16" r="2.5" fill="#22d3ee"/>
+            </svg>
+            <span class="logo-word">percepta</span>
+        </a>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="your-pod.html" class="active">Your Pod</a></li>
+                <li><a href="history.html">History</a></li>
+            </ul>
+            <div class="user-meta">Alex Rivera · <a href="landing-page.html">Log Out</a></div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="page-header">
+            <div class="page-intro">
+                <h1>Your Pod</h1>
+                <p class="page-sub">Manage members for <strong>Brightside</strong> — invite staff, track pending sign-ups, and revoke access.</p>
+            </div>
+            <button type="button" class="invite" id="invite-open">Invite New Member</button>
+        </div>
+
+        <div class="section-label">Admin</div>
+        <div class="card">
+            <div>
+                <small>Organization Admin</small>
+                <h3>Alex Rivera</h3>
+                <div class="email">alex.rivera@brightside.com</div>
+            </div>
+            <span class="pill">Admin</span>
+        </div>
+
+        <div class="members-grid">
+            <div>
+                <div class="section-label">Invited — awaiting sign-up</div>
+                <div id="pending-list">
+                    <div class="card">
+                        <div>
+                            <h3>Priya Nair</h3>
+                            <div class="email">priya.nair@brightside.com</div>
+                        </div>
+                        <div class="actions">
+                            <span class="pill pending">Pending</span>
+                            <button type="button" class="remove" data-remove data-name="Priya Nair">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty-state" id="pending-empty" hidden>No pending invites. Send one to get teammates on board.</div>
+            </div>
+            <div>
+                <div class="section-label">Current Members</div>
+                <div id="active-list">
+                    <div class="card">
+                        <div>
+                            <h3>Maria Chen</h3>
+                            <div class="email">maria.chen@brightside.com</div>
+                        </div>
+                        <div class="actions">
+                            <span class="pill active">Active</span>
+                            <button type="button" class="remove" data-remove data-name="Maria Chen">Remove</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div>
+                            <h3>Devon Ruiz</h3>
+                            <div class="email">devon.ruiz@brightside.com</div>
+                        </div>
+                        <div class="actions">
+                            <span class="pill active">Active</span>
+                            <button type="button" class="remove" data-remove data-name="Devon Ruiz">Remove</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty-state" id="active-empty" hidden>No active members yet. Invites become active after they join.</div>
+            </div>
+        </div>
+    </main>
+
+    <button type="button" class="flow-map-btn" id="flow-open">→ Flow Map</button>
+
+    <div class="modal-backdrop" id="invite-modal">
+        <div class="modal">
+            <h2>Invite New Member</h2>
+            <p>Send an invite link to join your pod at Brightside.</p>
+            <form class="invite-form" id="invite-form">
+                <input type="text" name="name" placeholder="Full name" required>
+                <input type="email" name="email" placeholder="Work email" required>
+                <div class="invite-actions">
+                    <button type="button" class="btn-ghost" data-close="invite-modal">Cancel</button>
+                    <button type="submit" class="btn-light">Send invite</button>
+                </div>
+            </form>
+            <p style="margin-top:1rem;margin-bottom:0;font-size:0.8rem;">
+                Preview invite page: <a class="join-link" href="join.html">Open employee join flow →</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="remove-modal">
+        <div class="modal">
+            <h2>Remove member?</h2>
+            <p id="remove-copy">They will lose access to this pod.</p>
+            <div class="invite-actions">
+                <button type="button" class="btn-ghost" data-close="remove-modal">Cancel</button>
+                <button type="button" class="btn-danger" id="remove-confirm">Remove</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="flow-modal">
+        <div class="modal">
+            <h2>Flow map — jump to any screen</h2>
+            <p>All pages in this prototype. Use this to test out-of-order.</p>
+            <div class="flow-grid">
+                <a href="landing-page.html"><strong>01</strong>Landing / Onboarding</a>
+                <a href="register.html"><strong>02</strong>Admin Registration (6 steps)</a>
+                <a href="login.html"><strong>03</strong>Login</a>
+                <a href="your-pod.html"><strong>04</strong>Pods (Admin Dashboard)</a>
+                <a href="join.html"><strong>05</strong>Employee Registration</a>
+                <a href="dashboard.html"><strong>06</strong>Dashboard (Live + Alerts)</a>
+                <a href="history.html"><strong>07</strong>Alert History</a>
+                <a href="pod.html"><strong>08</strong>Our Pod / Meet the Team</a>
+            </div>
+            <button type="button" class="modal-close" data-close="flow-modal">Close</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="toast-dot" aria-hidden="true"></span>
+        <span id="toast-text">Done</span>
+    </div>
+
+    <script>
+        const inviteModal = document.getElementById('invite-modal');
+        const flowModal = document.getElementById('flow-modal');
+        const removeModal = document.getElementById('remove-modal');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        const pendingList = document.getElementById('pending-list');
+        const pendingEmpty = document.getElementById('pending-empty');
+        const activeList = document.getElementById('active-list');
+        const activeEmpty = document.getElementById('active-empty');
+        let toastTimer;
+        let pendingRemoveCard = null;
+
+        function showToast(message, warn) {
+            toastText.textContent = message;
+            toast.classList.toggle('warn', !!warn);
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+        }
+
+        function syncPendingEmpty() {
+            const hasCards = pendingList.querySelectorAll('.card').length > 0;
+            pendingEmpty.hidden = hasCards;
+        }
+
+        function syncActiveEmpty() {
+            const hasCards = activeList.querySelectorAll('.card').length > 0;
+            activeEmpty.hidden = hasCards;
+        }
+
+        document.getElementById('invite-open').onclick = () => inviteModal.classList.add('open');
+        document.getElementById('flow-open').onclick = () => flowModal.classList.add('open');
+
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+            btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove('open');
+        });
+        [inviteModal, flowModal, removeModal].forEach((m) => {
+            m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            [inviteModal, flowModal, removeModal].forEach((m) => m.classList.remove('open'));
+        });
+
+        function bindRemove(btn) {
+            btn.onclick = () => {
+                pendingRemoveCard = btn.closest('.card');
+                const name = btn.dataset.name || 'this member';
+                document.getElementById('remove-copy').textContent =
+                    `Remove ${name} from your pod? They will lose access.`;
+                removeModal.classList.add('open');
+            };
+        }
+        document.querySelectorAll('[data-remove]').forEach(bindRemove);
+
+        document.getElementById('remove-confirm').onclick = () => {
+            const name = pendingRemoveCard?.querySelector('h3')?.textContent || 'Member';
+            const parentList = pendingRemoveCard?.parentElement;
+            pendingRemoveCard?.remove();
+            pendingRemoveCard = null;
+            removeModal.classList.remove('open');
+            if (parentList === pendingList) syncPendingEmpty();
+            if (parentList === activeList) syncActiveEmpty();
+            showToast(`${name} removed`, true);
+        };
+
+        document.getElementById('invite-form').onsubmit = (e) => {
+            e.preventDefault();
+            const data = new FormData(e.target);
+            const name = data.get('name');
+            const email = data.get('email');
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div>
+                    <h3>${name}</h3>
+                    <div class="email">${email}</div>
+                </div>
+                <div class="actions">
+                    <span class="pill pending">Pending</span>
+                    <button type="button" class="remove" data-remove data-name="${name}">Remove</button>
+                </div>`;
+            bindRemove(card.querySelector('[data-remove]'));
+            pendingList.appendChild(card);
+            syncPendingEmpty();
+            e.target.reset();
+            inviteModal.classList.remove('open');
+            showToast(`Invite sent to ${name}`);
+        };
+
+        syncPendingEmpty();
+        syncActiveEmpty();
+    </script>
+</body>
+</html>

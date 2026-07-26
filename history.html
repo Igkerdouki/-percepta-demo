@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - Percepta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #060814;
+            --bg-2: #0a0e1a;
+            --bg-3: #0d1224;
+            --surface: rgba(13, 18, 36, 0.78);
+            --surface-2: #10162a;
+            --border: rgba(34, 211, 238, 0.14);
+            --text: #ffffff;
+            --muted: #a8b0c4;
+            --cyan: #22d3ee;
+            --magenta: #e879f9;
+            --danger: #f87171;
+            --green: #22c55e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Space Grotesk", system-ui, sans-serif;
+            background:
+                radial-gradient(ellipse 70% 50% at 0% 0%, rgba(34, 211, 238, 0.08), transparent 50%),
+                radial-gradient(ellipse 60% 45% at 100% 0%, rgba(232, 121, 249, 0.08), transparent 50%),
+                radial-gradient(ellipse 80% 60% at 50% 100%, rgba(37, 99, 235, 0.06), transparent 55%),
+                linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+        .atmos {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.5;
+        }
+        .orb-cyan {
+            width: min(520px, 42vw); height: min(520px, 42vw);
+            left: -12%; top: 6%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.5), transparent 70%);
+        }
+        .orb-magenta {
+            width: min(480px, 38vw); height: min(480px, 38vw);
+            right: -10%; top: 2%;
+            background: radial-gradient(circle, rgba(232, 121, 249, 0.45), transparent 70%);
+        }
+        .orb-cyan-2 {
+            width: min(420px, 36vw); height: min(420px, 36vw);
+            right: -8%; bottom: 8%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.3), transparent 70%);
+            opacity: 0.35;
+        }
+        .mesh {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(232, 121, 249, 0.025) 1px, transparent 1px);
+            background-size: 72px 72px;
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000, transparent 75%);
+            opacity: 0.65;
+        }
+
+        nav {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(6, 8, 20, 0.72);
+            backdrop-filter: blur(12px);
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: #fff;
+            text-decoration: none;
+            font-family: "Space Grotesk", system-ui, sans-serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: -0.04em;
+        }
+        .logo-mark { width: 28px; height: 28px; flex-shrink: 0; }
+        .logo-word { line-height: 1; }
+        .nav-right { display: flex; align-items: center; gap: 2rem; }
+        .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+        .nav-links a {
+            color: #929292;
+            font-size: 0.875rem;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); }
+        .nav-links a.active {
+            text-decoration: underline;
+            text-underline-offset: 6px;
+            text-decoration-thickness: 1px;
+        }
+        .user-meta { color: #929292; font-size: 0.875rem; }
+        .user-meta a:hover { color: var(--text); }
+
+        main {
+            position: relative;
+            z-index: 1;
+            padding: 1.75rem 2rem 5rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .page-intro { margin-bottom: 1.5rem; }
+        h1 {
+            font-size: clamp(1.75rem, 3vw, 2.25rem);
+            font-weight: 400;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.4rem;
+        }
+        .page-sub {
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 300;
+            margin-bottom: 1.25rem;
+        }
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        .filter-chip {
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--muted);
+            font-size: 0.8rem;
+            background: rgba(13, 18, 36, 0.55);
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+        .filter-chip:hover { color: var(--text); border-color: rgba(34, 211, 238, 0.35); }
+        .filter-chip.active {
+            color: var(--text);
+            border-color: rgba(34, 211, 238, 0.55);
+            background: rgba(34, 211, 238, 0.12);
+        }
+
+        .date-section { margin-bottom: 2rem; }
+        .date-section.hidden { display: none; }
+        .date-header {
+            font-size: 1rem;
+            font-weight: 400;
+            margin-bottom: 0.85rem;
+            color: var(--text);
+        }
+
+        .footage-card {
+            position: relative;
+            background:
+                linear-gradient(135deg, rgba(34, 211, 238, 0.06), transparent 45%),
+                linear-gradient(225deg, rgba(232, 121, 249, 0.05), transparent 40%),
+                var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            aspect-ratio: 16 / 7;
+            margin-bottom: 0.85rem;
+            overflow: hidden;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .footage-card.hidden { display: none; }
+        .footage-card:hover {
+            border-color: rgba(34, 211, 238, 0.35);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+        }
+        .footage-card:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
+        }
+        .footage-time {
+            position: absolute;
+            left: 1rem;
+            bottom: 1rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.88);
+            font-weight: 400;
+        }
+        .footage-status {
+            position: absolute;
+            left: 1rem;
+            bottom: 2.35rem;
+            font-size: 0.72rem;
+            color: var(--muted);
+            letter-spacing: 0.02em;
+        }
+        .footage-meta {
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            right: 5.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #f0f3fa;
+            letter-spacing: -0.01em;
+            line-height: 1.35;
+        }
+        .footage-alert {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #fff;
+            background: var(--danger);
+            padding: 0.3rem 0.55rem;
+            border-radius: 6px;
+        }
+        .footage-alert.event {
+            background: rgba(34, 211, 238, 0.85);
+            color: #061018;
+        }
+        .footage-alert.clip {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+        }
+        .empty-filter {
+            display: none;
+            border: 1px dashed rgba(34, 211, 238, 0.22);
+            border-radius: 12px;
+            padding: 1.25rem 1rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-align: center;
+            background: rgba(13, 18, 36, 0.4);
+        }
+        .empty-filter.show { display: block; }
+
+        .flow-map-btn {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: rgba(10, 14, 28, 0.92);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            border-radius: 999px;
+            padding: 0.65rem 1rem;
+            color: var(--text);
+            font-size: 0.85rem;
+            z-index: 40;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .flow-map-btn:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+        }
+
+        .modal-backdrop {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 100;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            width: min(480px, 100%);
+            background: var(--bg-3);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 14px;
+            padding: 1.35rem;
+        }
+        .modal h2 {
+            font-size: 1.25rem;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+            color: var(--text);
+        }
+        .modal p {
+            color: var(--muted);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            font-weight: 300;
+            line-height: 1.5;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.65rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.85rem;
+        }
+        .detail-row:last-of-type { border-bottom: none; margin-bottom: 1rem; }
+        .detail-row span { color: var(--muted); }
+        .detail-row strong { color: var(--text); font-weight: 500; text-align: right; }
+        .flow-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+        .flow-grid a {
+            display: block;
+            padding: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            background: var(--bg-2);
+            font-size: 0.8rem;
+            transition: border-color 0.2s;
+        }
+        .flow-grid a:hover { border-color: var(--cyan); }
+        .flow-grid strong {
+            display: block;
+            color: var(--cyan);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+        }
+        .modal-close {
+            display: block;
+            margin-left: auto;
+            padding: 0.55rem 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.85rem;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 1.5rem;
+            transform: translateX(-50%) translateY(1rem);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 0.65rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.85rem;
+            z-index: 300;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            flex-shrink: 0;
+        }
+        .toast.alert .toast-dot { background: var(--danger); }
+
+        @media (max-width: 700px) {
+            .nav-links { display: none; }
+            main { padding: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="atmos" aria-hidden="true">
+        <div class="orb orb-cyan"></div>
+        <div class="orb orb-magenta"></div>
+        <div class="orb orb-cyan-2"></div>
+        <div class="mesh"></div>
+    </div>
+
+    <nav>
+        <a href="dashboard.html" class="logo" aria-label="percepta dashboard">
+            <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1.2" transform="rotate(60 16 16)"/>
+                <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#e879f9" stroke-width="1.2" transform="rotate(-60 16 16)"/>
+                <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1" opacity=".7"/>
+                <circle cx="16" cy="16" r="2.5" fill="#22d3ee"/>
+            </svg>
+            <span class="logo-word">percepta</span>
+        </a>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="your-pod.html">Your Pod</a></li>
+                <li><a href="history.html" class="active">History</a></li>
+            </ul>
+            <div class="user-meta">Alex Rivera · <a href="landing-page.html">Log Out</a></div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="page-intro">
+            <h1>History</h1>
+            <p class="page-sub">Review past alerts and saved clips from Brightside cameras.</p>
+            <div class="filters" role="tablist" aria-label="Filter history">
+                <button type="button" class="filter-chip active" data-filter="all">All</button>
+                <button type="button" class="filter-chip" data-filter="Alert">Alerts</button>
+                <button type="button" class="filter-chip" data-filter="Event">Events</button>
+                <button type="button" class="filter-chip" data-filter="Clip">Clips</button>
+            </div>
+        </div>
+
+        <div id="history-list">
+        <div class="date-section">
+            <h2 class="date-header">Jul 14, 2026</h2>
+            <div class="footage-card" role="button" tabindex="0"
+                 data-title="Weapon Detected"
+                 data-location="Cam 3 Checkout"
+                 data-time="2:34 PM"
+                 data-date="Jul 14, 2026"
+                 data-type="Alert"
+                 data-status="Broadcast sent"
+                 data-summary="Firearm-like object detected near checkout. SMS broadcast sent to pod.">
+                <div class="footage-meta">Weapon Detected · Cam 3 Checkout</div>
+                <span class="footage-alert">Alert</span>
+                <span class="footage-status">Broadcast sent</span>
+                <span class="footage-time">2:34 PM</span>
+            </div>
+        </div>
+
+        <div class="date-section">
+            <h2 class="date-header">Jul 13, 2026</h2>
+            <div class="footage-card" role="button" tabindex="0"
+                 data-title="Medical Event"
+                 data-location="Parking Lot"
+                 data-time="11:02 AM"
+                 data-date="Jul 13, 2026"
+                 data-type="Event"
+                 data-status="Under review"
+                 data-summary="Possible medical emergency flagged in parking lot. Review footage and confirm status.">
+                <div class="footage-meta">Medical Event · Parking Lot</div>
+                <span class="footage-alert event">Event</span>
+                <span class="footage-status">Under review</span>
+                <span class="footage-time">11:02 AM</span>
+            </div>
+        </div>
+
+        <div class="date-section">
+            <h2 class="date-header">Jul 11, 2026</h2>
+            <div class="footage-card" role="button" tabindex="0"
+                 data-title="Weapon Detected"
+                 data-location="Main Entrance"
+                 data-time="4:17 PM"
+                 data-date="Jul 11, 2026"
+                 data-type="Alert"
+                 data-status="Dismissed"
+                 data-summary="Weapon detection at main entrance. Alert cleared after staff review.">
+                <div class="footage-meta">Weapon Detected · Main Entrance</div>
+                <span class="footage-alert">Alert</span>
+                <span class="footage-status">Dismissed</span>
+                <span class="footage-time">4:17 PM</span>
+            </div>
+            <div class="footage-card" role="button" tabindex="0"
+                 data-title="Routine clip"
+                 data-location="Aisle 3"
+                 data-time="10:22 AM"
+                 data-date="Jul 11, 2026"
+                 data-type="Clip"
+                 data-status="Saved"
+                 data-summary="Routine motion clip saved from Aisle 3. No alert triggered.">
+                <div class="footage-meta">Routine clip · Aisle 3</div>
+                <span class="footage-alert clip">Clip</span>
+                <span class="footage-status">Saved</span>
+                <span class="footage-time">10:22 AM</span>
+            </div>
+        </div>
+        </div>
+        <div class="empty-filter" id="empty-filter">No items match this filter.</div>
+    </main>
+
+    <button type="button" class="flow-map-btn" id="flow-open">→ Flow Map</button>
+
+    <div class="modal-backdrop" id="detail-modal">
+        <div class="modal">
+            <h2 id="detail-title">Event</h2>
+            <p id="detail-summary">Details</p>
+            <div class="detail-row"><span>Date</span><strong id="detail-date">—</strong></div>
+            <div class="detail-row"><span>Time</span><strong id="detail-time">—</strong></div>
+            <div class="detail-row"><span>Location</span><strong id="detail-location">—</strong></div>
+            <div class="detail-row"><span>Type</span><strong id="detail-type">—</strong></div>
+            <div class="detail-row"><span>Status</span><strong id="detail-status">—</strong></div>
+            <button type="button" class="modal-close" data-close="detail-modal">Close</button>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="flow-modal">
+        <div class="modal">
+            <h2>Flow map — jump to any screen</h2>
+            <p>All pages in this prototype. Use this to test out-of-order.</p>
+            <div class="flow-grid">
+                <a href="landing-page.html"><strong>01</strong>Landing / Onboarding</a>
+                <a href="register.html"><strong>02</strong>Admin Registration (6 steps)</a>
+                <a href="login.html"><strong>03</strong>Login</a>
+                <a href="your-pod.html"><strong>04</strong>Pods (Admin Dashboard)</a>
+                <a href="join.html"><strong>05</strong>Employee Registration</a>
+                <a href="dashboard.html"><strong>06</strong>Dashboard (Live + Alerts)</a>
+                <a href="history.html"><strong>07</strong>Alert History</a>
+                <a href="pod.html"><strong>08</strong>Our Pod / Meet the Team</a>
+            </div>
+            <button type="button" class="modal-close" data-close="flow-modal">Close</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span class="toast-dot" aria-hidden="true"></span>
+        <span id="toast-text">Opened</span>
+    </div>
+
+    <script>
+        const flowModal = document.getElementById('flow-modal');
+        const detailModal = document.getElementById('detail-modal');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        const emptyFilter = document.getElementById('empty-filter');
+        let toastTimer;
+        let activeFilter = 'all';
+
+        function showToast(message, isAlert) {
+            toastText.textContent = message;
+            toast.classList.toggle('alert', !!isAlert);
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        function openDetail(card) {
+            document.getElementById('detail-title').textContent = card.dataset.title;
+            document.getElementById('detail-summary').textContent = card.dataset.summary;
+            document.getElementById('detail-date').textContent = card.dataset.date;
+            document.getElementById('detail-time').textContent = card.dataset.time;
+            document.getElementById('detail-location').textContent = card.dataset.location;
+            document.getElementById('detail-type').textContent = card.dataset.type;
+            document.getElementById('detail-status').textContent = card.dataset.status || '—';
+            detailModal.classList.add('open');
+            showToast(`Opened: ${card.dataset.title}`, card.dataset.type === 'Alert');
+        }
+
+        function applyFilter(filter) {
+            activeFilter = filter;
+            let visible = 0;
+            document.querySelectorAll('.footage-card').forEach((card) => {
+                const match = filter === 'all' || card.dataset.type === filter;
+                card.classList.toggle('hidden', !match);
+                if (match) visible += 1;
+            });
+            document.querySelectorAll('.date-section').forEach((section) => {
+                const any = section.querySelectorAll('.footage-card:not(.hidden)').length > 0;
+                section.classList.toggle('hidden', !any);
+            });
+            emptyFilter.classList.toggle('show', visible === 0);
+            document.querySelectorAll('.filter-chip').forEach((chip) => {
+                chip.classList.toggle('active', chip.dataset.filter === filter);
+            });
+        }
+
+        document.getElementById('flow-open').onclick = () => flowModal.classList.add('open');
+
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+            btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove('open');
+        });
+        [flowModal, detailModal].forEach((m) => {
+            m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                flowModal.classList.remove('open');
+                detailModal.classList.remove('open');
+            }
+        });
+
+        document.querySelectorAll('.filter-chip').forEach((chip) => {
+            chip.addEventListener('click', () => applyFilter(chip.dataset.filter));
+        });
+
+        document.querySelectorAll('.footage-card').forEach((card) => {
+            card.addEventListener('click', () => openDetail(card));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openDetail(card);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

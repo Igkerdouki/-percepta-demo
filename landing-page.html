@@ -1,0 +1,2576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Percepta — AI-Powered Security</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #060814;
+            --bg-2: #0a0e1a;
+            --bg-3: #0d1224;
+            --fg: #ffffff;
+            --muted: rgba(255, 255, 255, 0.52);
+            --line: rgba(120, 180, 255, 0.12);
+            --cyan: #22d3ee;
+            --cyan-soft: rgba(34, 211, 238, 0.45);
+            --magenta: #e879f9;
+            --magenta-soft: rgba(232, 121, 249, 0.4);
+            --blue: #3b82f6;
+            --blue-bright: #2563eb;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: "Space Grotesk", system-ui, sans-serif;
+            background:
+                radial-gradient(ellipse 90% 60% at 50% -10%, rgba(37, 99, 235, 0.14), transparent 55%),
+                radial-gradient(ellipse 50% 40% at 0% 30%, rgba(34, 211, 238, 0.07), transparent 50%),
+                radial-gradient(ellipse 50% 40% at 100% 20%, rgba(232, 121, 249, 0.07), transparent 50%),
+                linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 45%, var(--bg-3) 100%);
+            background-attachment: fixed;
+            color: var(--fg);
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Dichromy atmosphere */
+        .atmos {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.55;
+        }
+        .orb-cyan {
+            width: 42vw; height: 42vw; max-width: 520px; max-height: 520px;
+            left: -12%; top: 8%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.55), transparent 70%);
+        }
+        .orb-magenta {
+            width: 38vw; height: 38vw; max-width: 480px; max-height: 480px;
+            right: -10%; top: 4%;
+            background: radial-gradient(circle, rgba(232, 121, 249, 0.5), transparent 70%);
+        }
+        .orb-cyan-2 {
+            width: 36vw; height: 36vw; max-width: 420px; max-height: 420px;
+            right: -8%; bottom: 10%;
+            background: radial-gradient(circle, rgba(34, 211, 238, 0.35), transparent 70%);
+            opacity: 0.4;
+        }
+        .orb-magenta-2 {
+            width: 40vw; height: 40vw; max-width: 460px; max-height: 460px;
+            left: -10%; bottom: 5%;
+            background: radial-gradient(circle, rgba(192, 38, 211, 0.4), transparent 70%);
+            opacity: 0.35;
+        }
+        .mesh-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(232, 121, 249, 0.03) 1px, transparent 1px);
+            background-size: 72px 72px;
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 75%);
+            opacity: 0.7;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.96);
+            z-index: 1002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: #0a0e1a;
+        }
+        .top-bar a {
+            color: #0a0e1a;
+            font-weight: 500;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        nav {
+            position: fixed;
+            top: 40px; left: 0; right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 3rem;
+            background: rgba(6, 8, 20, 0.78);
+            backdrop-filter: blur(16px);
+            will-change: transform;
+            border-bottom: 1px solid var(--line);
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: #fff;
+            text-decoration: none;
+            font-family: "Space Grotesk", system-ui, sans-serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: -0.04em;
+        }
+        .logo-mark { width: 28px; height: 28px; flex-shrink: 0; }
+        .logo-word { line-height: 1; }
+        .nav-links {
+            display: flex;
+            gap: 2.25rem;
+            list-style: none;
+        }
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.55);
+            text-decoration: none;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #fff; }
+        .nav-right { display: flex; align-items: center; gap: 0.85rem; }
+        .nav-btn-ghost {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.85rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(34, 211, 238, 0.28);
+            border-radius: 8px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .nav-btn-ghost:hover {
+            border-color: rgba(34, 211, 238, 0.55);
+            background: rgba(34, 211, 238, 0.08);
+        }
+        .nav-btn, .cta-btn, .features-cta a {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: #fff;
+            padding: 0.55rem 1.25rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 24px rgba(37, 99, 235, 0.28);
+        }
+        .nav-btn:hover, .cta-btn:hover, .features-cta a:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+        }
+        .reveal.in-view { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 0.08s; }
+        .reveal-delay-2 { transition-delay: 0.16s; }
+        .reveal-delay-3 { transition-delay: 0.28s; }
+
+        .sec-label {
+            display: block;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 0.85rem;
+        }
+        .sec-title {
+            font-size: clamp(1.55rem, 3.6vw, 2.35rem);
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-align: center;
+            line-height: 1.25;
+            margin-bottom: 0.85rem;
+        }
+        .sec-sub {
+            text-align: center;
+            color: var(--muted);
+            max-width: 540px;
+            margin: 0 auto 2.75rem;
+            line-height: 1.65;
+            font-size: 1.02rem;
+            font-weight: 300;
+        }
+
+        .glow-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.35), rgba(232, 121, 249, 0.28), transparent);
+            border: none;
+            margin: 0;
+        }
+
+        /* Hero — soft dichromy particle ball; brand on sphere; tagline below */
+        .hero {
+            --hero-ball-size: min(380px, 72vw);
+            position: relative;
+            min-height: 100vh;
+            padding: 100px 1.5rem 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .hero-stage {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            width: var(--hero-ball-size);
+            height: var(--hero-ball-size);
+            transform: translate(-50%, -50%);
+            z-index: 1;
+        }
+        #heroBall {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+            opacity: 0.9;
+            filter:
+                drop-shadow(0 0 22px rgba(59, 130, 246, 0.22))
+                drop-shadow(0 0 36px rgba(34, 211, 238, 0.12));
+        }
+        .hero-copy {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            pointer-events: none;
+            /* Slightly below center — small upward nudge from prior 8% */
+            transform: translateY(calc(8% - 10px));
+        }
+        .hero-brand {
+            position: relative;
+            z-index: 2;
+            margin: 0;
+            color: #fff;
+            font-family: "Space Grotesk", system-ui, sans-serif;
+            text-shadow:
+                0 0 40px rgba(6, 8, 20, 0.85),
+                0 2px 18px rgba(6, 8, 20, 0.9);
+            font-size: clamp(3.5rem, 9vw, 7rem);
+            font-weight: 400;
+            letter-spacing: -0.045em;
+            line-height: 0.95;
+            white-space: nowrap;
+        }
+        .hero-sub {
+            position: absolute;
+            left: 50%;
+            /* Sit below dense sphere (ball center at 48% + radius + gap) */
+            top: calc(48% + (var(--hero-ball-size) / 2) + 5.5rem);
+            bottom: auto;
+            transform: translateX(-50%);
+            z-index: 3;
+            width: min(36rem, 90vw);
+            max-width: 36rem;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            font-size: clamp(0.92rem, 1.85vw, 1.08rem);
+            color: rgba(255, 255, 255, 0.78);
+            line-height: 1.65;
+            font-weight: 300;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: normal;
+            text-shadow: 0 1px 16px rgba(6, 8, 20, 0.9), 0 0 28px rgba(6, 8, 20, 0.55);
+        }
+        .auth-links {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.85rem;
+        }
+        .auth-link {
+            color: rgba(255, 255, 255, 0.78);
+            text-decoration: none;
+            font-size: 0.95rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            padding-bottom: 2px;
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .auth-link:hover { color: #fff; border-color: var(--cyan); }
+        .auth-link .arrow { margin-left: 4px; }
+
+        /* Features — cool light slide (BYNARIO); hero/nav stay dark */
+        .flow-section {
+            --features-bg: #f4f6fa;
+            --features-ink: #0a0e1a;
+            --features-muted: rgba(10, 14, 26, 0.58);
+            --seam-enter: 0;
+            --seam-exit: 0;
+            position: relative;
+            z-index: 1;
+            padding: 7.5rem 2rem 8.5rem;
+            color: var(--features-ink);
+            /* Top matches hero so the sibling join isn't a bright white cut */
+            background:
+                radial-gradient(ellipse 75% 42% at 50% 16%, rgba(186, 205, 230, 0.4), transparent 62%),
+                linear-gradient(
+                    180deg,
+                    #060814 0%,
+                    #1a2030 1.1%,
+                    #d5dce8 4.2%,
+                    #eef1f7 7.5%,
+                    var(--features-bg) 14%,
+                    var(--features-bg) 78%,
+                    #e8ecf4 100%
+                );
+            isolation: isolate;
+            overflow: visible;
+        }
+        /* Soft dark→light embed (no hard clip / white rule) */
+        .flow-section::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: clamp(4.75rem, 11vw, 7.25rem);
+            z-index: 3;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 55% 100% at 22% 0%, rgba(34, 211, 238, 0.14), transparent 60%),
+                radial-gradient(ellipse 50% 95% at 78% 0%, rgba(232, 121, 249, 0.11), transparent 58%),
+                linear-gradient(180deg, #060814 0%, rgba(6, 8, 20, 0.82) 30%, rgba(6, 8, 20, 0.28) 62%, transparent 100%);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+            mask-image: linear-gradient(180deg, #000 0%, #000 22%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+            transform: translate3d(0, calc(var(--seam-enter) * 1px), 0);
+            animation: seamEnterBreathe 7.5s ease-in-out infinite;
+            will-change: transform;
+        }
+        /* Light→dark: atmosphere bleed + soft slide under rising dark panel */
+        .flow-section::after {
+            content: '';
+            position: absolute;
+            left: -10%;
+            right: -10%;
+            bottom: -2.5rem;
+            height: clamp(7rem, 16vw, 11rem);
+            z-index: 2;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 48% 70% at 28% 85%, rgba(34, 211, 238, 0.2), transparent 62%),
+                radial-gradient(ellipse 42% 65% at 72% 90%, rgba(232, 121, 249, 0.16), transparent 60%),
+                linear-gradient(185deg, transparent 0%, rgba(6, 8, 20, 0.12) 35%, rgba(6, 8, 20, 0.55) 68%, #060814 100%);
+            clip-path: polygon(
+                0% 48%, 18% 32%, 34% 52%, 50% 28%, 66% 50%,
+                82% 30%, 100% 46%,
+                100% 100%, 0% 100%
+            );
+            transform: translate3d(0, calc(var(--seam-exit) * 1px), 0);
+            animation: seamExitBreathe 8.5s ease-in-out infinite;
+            will-change: transform;
+        }
+        /* Hero→Features: no divider rule (seam is soft ::before only) */
+        .flow-section + .glow-divider {
+            height: 0;
+            margin: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+        @keyframes seamEnterBreathe {
+            0%, 100% { filter: brightness(1); transform: translate3d(0, calc(var(--seam-enter) * 1px), 0) scaleY(1); }
+            50% { filter: brightness(1.08); transform: translate3d(0, calc(var(--seam-enter) * 1px - 4px), 0) scaleY(1.04); }
+        }
+        @keyframes seamExitBreathe {
+            0%, 100% {
+                filter: brightness(1) saturate(1);
+                transform: translate3d(0, calc(var(--seam-exit) * 1px), 0) scaleY(1);
+            }
+            50% {
+                filter: brightness(1.1) saturate(1.12);
+                transform: translate3d(0, calc(var(--seam-exit) * 1px + 5px), 0) scaleY(1.055);
+            }
+        }
+        .flow-section .sec-label {
+            color: #0e7490;
+        }
+        .flow-section .sec-title {
+            color: var(--features-ink);
+        }
+        .flow-section .sec-sub {
+            color: var(--features-muted);
+        }
+        .story-visual {
+            display: grid;
+            grid-template-columns: 1.15fr auto 0.95fr;
+            gap: 1.5rem;
+            align-items: center;
+            max-width: 920px;
+            margin: 0 auto;
+        }
+        /* Dark inset: camera / threat panel only */
+        .story-camera {
+            position: relative;
+            aspect-ratio: 16 / 11;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(34, 211, 238, 0.22);
+            background: #0a0e1a;
+            box-shadow:
+                0 28px 64px rgba(10, 14, 26, 0.2),
+                0 10px 28px rgba(10, 14, 26, 0.1);
+        }
+        .story-camera img {
+            width: 100%; height: 100%;
+            object-fit: cover; display: block;
+            object-position: center 40%;
+        }
+        .story-flag {
+            position: absolute;
+            top: 0.75rem; left: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(6, 8, 20, 0.88);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fff;
+            font-size: 0.62rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.4rem 0.65rem;
+            border-radius: 6px;
+            backdrop-filter: blur(8px);
+            animation: flagPulse 2.4s ease-in-out infinite;
+        }
+        .story-flag-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+        @keyframes flagPulse {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.4); }
+            50% { border-color: rgba(239, 68, 68, 0.75); }
+        }
+        /* DETECT arrow — readable on light section */
+        .story-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.55rem;
+            color: #0e7490;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .story-arrow svg { width: 36px; height: 36px; opacity: 0.95; }
+        /* Alert card — solid dark inset on light slide */
+        .story-alert {
+            background: #0d1224;
+            border: 1px solid rgba(34, 211, 238, 0.22);
+            border-radius: 16px;
+            padding: 1.35rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            color: #fff;
+            box-shadow:
+                0 28px 64px rgba(10, 14, 26, 0.18),
+                0 8px 24px rgba(10, 14, 26, 0.08);
+        }
+        .story-alert-kicker {
+            font-size: 0.68rem;
+            color: var(--cyan);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .story-alert-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+        .story-alert-body {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.58);
+            line-height: 1.55;
+            font-weight: 300;
+        }
+        .story-steps { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.25rem; }
+        .story-step {
+            display: flex; align-items: center; gap: 0.7rem;
+            font-size: 0.85rem; color: rgba(255, 255, 255, 0.78);
+        }
+        .story-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .story-dot.cyan { background: var(--cyan); }
+        .story-dot.magenta { background: var(--magenta); }
+        .story-dot.blue { background: var(--blue); }
+        .composition-caption {
+            text-align: center;
+            margin: 2.25rem auto 0;
+            max-width: 480px;
+            font-size: 0.95rem;
+            color: var(--features-muted);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+        .composition-caption strong {
+            color: var(--features-ink);
+            font-weight: 500;
+        }
+        .composition-caption a {
+            color: var(--features-ink);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-color: rgba(14, 116, 144, 0.45);
+        }
+        .composition-caption a:hover {
+            color: #0e7490;
+        }
+        .features-cta {
+            display: flex;
+            justify-content: center;
+            margin-top: 2.5rem;
+        }
+        .features-cta a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.85rem 1.6rem;
+        }
+
+        /* Features motion — idle breathe/float + .story-visual hover (slide + color pop) */
+        .story-camera {
+            isolation: isolate;
+            transition:
+                border-color 0.45s var(--ease),
+                box-shadow 0.45s var(--ease),
+                transform 0.5s var(--ease);
+            animation: storyCameraBreathe 5.2s ease-in-out infinite;
+        }
+        .story-camera::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 2;
+            background:
+                linear-gradient(
+                    120deg,
+                    rgba(34, 211, 238, 0.22),
+                    transparent 35%,
+                    transparent 65%,
+                    rgba(232, 121, 249, 0.18)
+                );
+            opacity: 0;
+            mix-blend-mode: screen;
+            transition: opacity 0.45s var(--ease);
+        }
+        .story-camera::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 1;
+            background:
+                linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.16) 48%, transparent 100%);
+            opacity: 0;
+            transform: translateX(-20%);
+            transition: opacity 0.5s var(--ease), transform 0.55s var(--ease);
+            mix-blend-mode: screen;
+        }
+        .story-camera img {
+            transform: translateX(-3.5%) scale(1.045);
+            transform-origin: center center;
+            transition: transform 0.65s var(--ease), filter 0.45s var(--ease);
+            will-change: transform;
+            animation: storyImgParallax 7s ease-in-out infinite;
+        }
+        .story-flag {
+            z-index: 3;
+            transition:
+                border-color 0.35s var(--ease),
+                box-shadow 0.35s var(--ease),
+                transform 0.45s var(--ease);
+        }
+        .story-arrow {
+            transition: color 0.4s var(--ease), transform 0.45s var(--ease);
+            animation: storyArrowIdle 3.6s ease-in-out infinite;
+        }
+        .story-arrow svg {
+            transition: transform 0.45s var(--ease), filter 0.4s var(--ease), opacity 0.4s var(--ease);
+        }
+        .story-alert {
+            position: relative;
+            overflow: hidden;
+            transition:
+                transform 0.5s var(--ease),
+                border-color 0.4s var(--ease),
+                box-shadow 0.45s var(--ease);
+            animation: storyAlertFloat 5.8s ease-in-out infinite;
+        }
+        .story-alert::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 0;
+            background: linear-gradient(
+                105deg,
+                transparent 0%,
+                transparent 38%,
+                rgba(34, 211, 238, 0.1) 48%,
+                rgba(232, 121, 249, 0.1) 54%,
+                transparent 64%,
+                transparent 100%
+            );
+            background-size: 220% 100%;
+            background-position: 100% 0;
+            opacity: 0.45;
+            animation: storyAccentShimmer 8s ease-in-out infinite;
+        }
+        .story-alert > * {
+            position: relative;
+            z-index: 1;
+        }
+        .story-alert-kicker {
+            transition: color 0.35s var(--ease), letter-spacing 0.45s var(--ease), text-shadow 0.35s var(--ease);
+        }
+        .story-step {
+            transition: transform 0.4s var(--ease), color 0.35s var(--ease);
+        }
+        .story-dot {
+            transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease);
+        }
+        .story-dot.magenta { animation: storyDotIdleMagenta 3.2s ease-in-out infinite; }
+        .story-dot.cyan { animation: storyDotIdleCyan 3.2s ease-in-out 0.35s infinite; }
+        .story-dot.blue { animation: storyDotIdleBlue 3.2s ease-in-out 0.7s infinite; }
+
+        /* 1) Camera slides into frame + soft cyan sweep + lift */
+        .story-visual:hover .story-camera {
+            animation: none;
+            border-color: rgba(34, 211, 238, 0.55);
+            box-shadow:
+                0 32px 72px rgba(10, 14, 26, 0.26),
+                0 12px 32px rgba(10, 14, 26, 0.14),
+                0 0 0 1px rgba(34, 211, 238, 0.18),
+                0 0 40px rgba(34, 211, 238, 0.22),
+                0 0 56px rgba(232, 121, 249, 0.1);
+            transform: translateY(-5px);
+        }
+        .story-visual:hover .story-camera::before {
+            opacity: 0.7;
+        }
+        .story-visual:hover .story-camera img {
+            animation: none;
+            transform: translateX(0) scale(1);
+            filter: saturate(1.12) brightness(1.04);
+        }
+        .story-visual:hover .story-camera::after {
+            opacity: 1;
+            transform: translateX(22%);
+        }
+        .story-visual:hover .story-flag {
+            border-color: rgba(239, 68, 68, 0.9);
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.28);
+            transform: translateY(-1px);
+            animation: flagPulseHot 1.2s ease-in-out infinite;
+        }
+        .story-visual:hover .story-flag-dot {
+            animation: flagDotPop 1.2s ease-in-out infinite;
+        }
+        /* 2) Cyan / magenta / blue accents pop — staggered steps + dots */
+        .story-visual:hover .story-step:nth-child(1) {
+            transform: translateX(6px);
+            transition-delay: 0.02s;
+        }
+        .story-visual:hover .story-step:nth-child(2) {
+            transform: translateX(6px);
+            transition-delay: 0.08s;
+        }
+        .story-visual:hover .story-step:nth-child(3) {
+            transform: translateX(6px);
+            transition-delay: 0.14s;
+        }
+        .story-visual:hover .story-dot {
+            animation: none;
+        }
+        .story-visual:hover .story-dot.cyan {
+            box-shadow: 0 0 10px var(--cyan), 0 0 20px rgba(34, 211, 238, 0.5);
+            transform: scale(1.35);
+            animation: accentPulseCyan 1.5s ease-in-out infinite;
+        }
+        .story-visual:hover .story-dot.magenta {
+            box-shadow: 0 0 10px var(--magenta), 0 0 20px rgba(232, 121, 249, 0.5);
+            transform: scale(1.35);
+            animation: accentPulseMagenta 1.5s ease-in-out 0.15s infinite;
+        }
+        .story-visual:hover .story-dot.blue {
+            box-shadow: 0 0 10px var(--blue), 0 0 18px rgba(59, 130, 246, 0.45);
+            transform: scale(1.3);
+            animation: accentPulseBlue 1.5s ease-in-out 0.3s infinite;
+        }
+        .story-visual:hover .story-alert-kicker {
+            color: #67e8f9;
+            letter-spacing: 0.16em;
+            text-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+        }
+        /* 3) DETECT connector + alert card lift / border glow / shimmer */
+        .story-visual:hover .story-arrow {
+            animation: none;
+            color: #0891b2;
+            transform: translateX(6px);
+        }
+        .story-visual:hover .story-arrow svg {
+            filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.45));
+            transform: translateX(3px);
+        }
+        .story-visual:hover .story-alert {
+            animation: none;
+            transform: translateY(-9px) translateX(2px);
+            border-color: rgba(232, 121, 249, 0.5);
+            box-shadow:
+                0 28px 56px rgba(10, 14, 26, 0.28),
+                0 0 0 1px rgba(34, 211, 238, 0.16),
+                0 0 36px rgba(34, 211, 238, 0.18),
+                0 0 48px rgba(232, 121, 249, 0.16);
+        }
+        .story-visual:hover .story-alert::before {
+            opacity: 0.95;
+            animation: storyAccentShimmerFast 1.9s var(--ease) infinite;
+        }
+
+        @keyframes storyCameraBreathe {
+            0%, 100% {
+                border-color: rgba(34, 211, 238, 0.22);
+                box-shadow:
+                    0 28px 64px rgba(10, 14, 26, 0.2),
+                    0 10px 28px rgba(10, 14, 26, 0.1),
+                    0 0 0 0 rgba(34, 211, 238, 0);
+            }
+            50% {
+                border-color: rgba(34, 211, 238, 0.38);
+                box-shadow:
+                    0 30px 68px rgba(10, 14, 26, 0.22),
+                    0 12px 30px rgba(10, 14, 26, 0.12),
+                    0 0 28px rgba(34, 211, 238, 0.14),
+                    0 0 40px rgba(232, 121, 249, 0.06);
+            }
+        }
+        @keyframes storyImgParallax {
+            0%, 100% { transform: translateX(-3.5%) scale(1.045); }
+            50% { transform: translateX(-2.2%) scale(1.05); }
+        }
+        @keyframes storyAlertFloat {
+            0%, 100% {
+                transform: translateY(0);
+                border-color: rgba(34, 211, 238, 0.22);
+                box-shadow:
+                    0 28px 64px rgba(10, 14, 26, 0.18),
+                    0 8px 24px rgba(10, 14, 26, 0.08);
+            }
+            50% {
+                transform: translateY(-4px);
+                border-color: rgba(232, 121, 249, 0.28);
+                box-shadow:
+                    0 32px 70px rgba(10, 14, 26, 0.2),
+                    0 10px 28px rgba(10, 14, 26, 0.1),
+                    0 0 24px rgba(34, 211, 238, 0.1),
+                    0 0 32px rgba(232, 121, 249, 0.08);
+            }
+        }
+        @keyframes storyAccentShimmer {
+            0%, 100% { background-position: 100% 0; }
+            50% { background-position: 0% 0; }
+        }
+        @keyframes storyAccentShimmerFast {
+            0% { background-position: 120% 0; }
+            100% { background-position: -20% 0; }
+        }
+        @keyframes storyArrowIdle {
+            0%, 100% { transform: translateX(0); opacity: 0.92; }
+            50% { transform: translateX(3px); opacity: 1; }
+        }
+        @keyframes storyDotIdleMagenta {
+            0%, 100% { box-shadow: 0 0 0 transparent; transform: scale(1); }
+            50% { box-shadow: 0 0 8px var(--magenta); transform: scale(1.08); }
+        }
+        @keyframes storyDotIdleCyan {
+            0%, 100% { box-shadow: 0 0 0 transparent; transform: scale(1); }
+            50% { box-shadow: 0 0 8px var(--cyan); transform: scale(1.08); }
+        }
+        @keyframes storyDotIdleBlue {
+            0%, 100% { box-shadow: 0 0 0 transparent; transform: scale(1); }
+            50% { box-shadow: 0 0 8px var(--blue); transform: scale(1.08); }
+        }
+        @keyframes flagPulseHot {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.65); }
+            50% { border-color: rgba(239, 68, 68, 1); }
+        }
+        @keyframes flagDotPop {
+            0%, 100% { box-shadow: 0 0 8px #ef4444; transform: scale(1); }
+            50% { box-shadow: 0 0 14px #ef4444, 0 0 22px rgba(239, 68, 68, 0.5); transform: scale(1.15); }
+        }
+        @keyframes accentPulseCyan {
+            0%, 100% { box-shadow: 0 0 8px var(--cyan); opacity: 1; }
+            50% { box-shadow: 0 0 14px var(--cyan), 0 0 22px rgba(34, 211, 238, 0.55); opacity: 0.85; }
+        }
+        @keyframes accentPulseMagenta {
+            0%, 100% { box-shadow: 0 0 8px var(--magenta); opacity: 1; }
+            50% { box-shadow: 0 0 14px var(--magenta), 0 0 22px rgba(232, 121, 249, 0.55); opacity: 0.85; }
+        }
+        @keyframes accentPulseBlue {
+            0%, 100% { box-shadow: 0 0 8px var(--blue); opacity: 1; }
+            50% { box-shadow: 0 0 12px var(--blue), 0 0 18px rgba(59, 130, 246, 0.45); opacity: 0.85; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .flow-section::before,
+            .flow-section::after,
+            .advantage-section::before {
+                animation: none !important;
+                transform: none !important;
+                filter: none !important;
+            }
+            .story-camera,
+            .story-camera img,
+            .story-camera::before,
+            .story-camera::after,
+            .story-flag,
+            .story-arrow,
+            .story-arrow svg,
+            .story-alert,
+            .story-alert::before,
+            .story-alert-kicker,
+            .story-step,
+            .story-dot {
+                transition: none !important;
+                animation: none !important;
+            }
+            .story-camera img { transform: none; }
+            .story-alert::before { opacity: 0; }
+            .story-camera::before { opacity: 0; }
+            .story-visual:hover .story-camera { transform: none; animation: none; }
+            .story-visual:hover .story-camera img { transform: none; filter: none; animation: none; }
+            .story-visual:hover .story-camera::after { opacity: 0; transform: none; }
+            .story-visual:hover .story-camera::before { opacity: 0; }
+            .story-visual:hover .story-flag,
+            .story-visual:hover .story-flag-dot,
+            .story-visual:hover .story-dot.cyan,
+            .story-visual:hover .story-dot.magenta,
+            .story-visual:hover .story-dot.blue {
+                animation: none;
+            }
+            .story-visual:hover .story-arrow,
+            .story-visual:hover .story-arrow svg,
+            .story-visual:hover .story-alert,
+            .story-visual:hover .story-step:nth-child(1),
+            .story-visual:hover .story-step:nth-child(2),
+            .story-visual:hover .story-step:nth-child(3) {
+                transform: none;
+            }
+            .story-visual:hover .story-alert::before {
+                animation: none;
+                opacity: 0;
+            }
+        }
+
+        /* Advantage 4-card row — rises into Features with curved embed */
+        .advantage-section {
+            --adv-rise: 0;
+            position: relative;
+            z-index: 3;
+            margin-top: -5.25rem;
+            padding: 7.25rem 2rem 6rem;
+            isolation: isolate;
+        }
+        .advantage-section::before {
+            content: '';
+            position: absolute;
+            left: -6%;
+            right: -6%;
+            top: 0;
+            height: clamp(5.5rem, 11vw, 8rem);
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 50% 80% at 35% 20%, rgba(34, 211, 238, 0.14), transparent 55%),
+                radial-gradient(ellipse 45% 70% at 68% 10%, rgba(232, 121, 249, 0.12), transparent 52%),
+                linear-gradient(180deg, transparent 0%, rgba(6, 8, 20, 0.55) 40%, #060814 100%);
+            clip-path: ellipse(105% 100% at 50% 100%);
+            transform: translate3d(0, calc(var(--adv-rise) * 1px), 0);
+            animation: advRiseBreathe 9s ease-in-out infinite;
+            will-change: transform;
+        }
+        .advantage-section > * {
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes advRiseBreathe {
+            0%, 100% { transform: translate3d(0, calc(var(--adv-rise) * 1px), 0) scaleY(1); opacity: 0.95; }
+            50% { transform: translate3d(0, calc(var(--adv-rise) * 1px - 6px), 0) scaleY(1.06); opacity: 1; }
+        }
+        .advantage-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.1rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .adv-card {
+            background: rgba(13, 18, 36, 0.65);
+            border: 1px solid rgba(34, 211, 238, 0.12);
+            border-radius: 18px;
+            padding: 1.6rem 1.25rem 1.4rem;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            transition: border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s;
+        }
+        .adv-card:hover {
+            border-color: rgba(34, 211, 238, 0.35);
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25), 0 0 28px rgba(34, 211, 238, 0.08);
+        }
+        .adv-card p {
+            font-size: 0.95rem;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.88);
+            font-weight: 400;
+            flex: 1;
+        }
+        .adv-card svg {
+            width: 36px; height: 36px;
+            margin-top: 1.4rem;
+            stroke: var(--cyan);
+            fill: none;
+            stroke-width: 1.5;
+            opacity: 0.9;
+        }
+        .adv-progress {
+            max-width: 1100px;
+            margin: 1.75rem auto 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .adv-progress span {
+            display: block;
+            width: 28%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--magenta));
+            border-radius: 999px;
+        }
+
+        /* Industries */
+        .industries-section {
+            padding: 6rem 0 6.5rem;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .industries-header {
+            max-width: 1200px;
+            margin: 0 auto 2.5rem;
+            padding: 0 3rem;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        .industries-header .sec-label { text-align: left; }
+        .industries-header .sec-title {
+            text-align: left;
+            max-width: 520px;
+            margin-bottom: 0.5rem;
+        }
+        .industries-header p {
+            color: var(--muted);
+            font-size: 1rem;
+            max-width: 340px;
+            line-height: 1.55;
+            font-weight: 300;
+            margin-right: auto;
+        }
+        .carousel-controls { display: flex; gap: 0.6rem; margin-left: auto; }
+        .carousel-btn {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background 0.25s, border-color 0.25s;
+        }
+        .carousel-btn:hover:not(:disabled) {
+            background: rgba(34, 211, 238, 0.1);
+            border-color: rgba(34, 211, 238, 0.5);
+        }
+        .carousel-btn:disabled { opacity: 0.35; cursor: default; }
+        .carousel-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+        .carousel-viewport { overflow: hidden; }
+        .carousel-track {
+            display: flex;
+            gap: 1.25rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 0.5rem 3rem 1.5rem;
+            scrollbar-width: none;
+            cursor: grab;
+        }
+        .carousel-track::-webkit-scrollbar { display: none; }
+        .case-card {
+            flex: 0 0 min(320px, 78vw);
+            scroll-snap-align: start;
+            background: rgba(13, 18, 36, 0.7);
+            border: 1px solid rgba(34, 211, 238, 0.12);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        .case-media { position: relative; aspect-ratio: 16/10; overflow: hidden; }
+        .case-media img { width: 100%; height: 100%; object-fit: cover; }
+        .case-tag {
+            position: absolute;
+            top: 0.85rem; left: 0.85rem;
+            font-size: 0.65rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            background: rgba(6, 8, 20, 0.75);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            color: var(--cyan);
+            padding: 0.3rem 0.55rem;
+            border-radius: 999px;
+        }
+        .case-body { padding: 1.15rem 1.2rem 1.35rem; }
+        .case-body h3 {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 0.45rem;
+            letter-spacing: -0.02em;
+        }
+        .case-body p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            line-height: 1.55;
+            font-weight: 300;
+        }
+        .carousel-progress {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 3rem;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .carousel-progress span {
+            display: block;
+            height: 100%;
+            width: 25%;
+            background: linear-gradient(90deg, var(--cyan), var(--magenta));
+            border-radius: 999px;
+            transform-origin: left center;
+            transition: transform 0.15s linear;
+        }
+
+        /* Partners */
+        .partners-section {
+            position: relative;
+            z-index: 1;
+            padding: 3rem 2rem 3.5rem;
+            text-align: center;
+        }
+        .partners-section .sec-label { margin-bottom: 1.5rem; }
+        .partners-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2.5rem 3.5rem;
+            align-items: center;
+            opacity: 0.72;
+        }
+        .partner {
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.55);
+        }
+        .partner em {
+            font-style: normal;
+            color: var(--cyan);
+            letter-spacing: 0.12em;
+        }
+
+        /* Architecture / Product — Scale stacked panes + ARC wireframe */
+        .architecture-section {
+            position: relative;
+            z-index: 1;
+            min-height: 220vh;
+            padding: 0;
+        }
+        .arch-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 5.5rem 1.5rem 2.5rem;
+            overflow: hidden;
+        }
+        .arch-stage {
+            position: relative;
+            width: min(920px, 94vw);
+            height: min(58vh, 520px);
+            perspective: 1400px;
+            perspective-origin: 50% 45%;
+        }
+        .arch-stack {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            transform: rotateX(14deg) rotateY(-18deg) scale(var(--arch-scale, 1.05));
+            transition: transform 0.08s linear;
+            will-change: transform;
+        }
+        .arch-pane {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+            background: rgba(8, 12, 24, 0.35);
+            backdrop-filter: blur(2px);
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.45),
+                inset 0 0 0 1px rgba(34, 211, 238, 0.04);
+            transform-style: preserve-3d;
+        }
+        .arch-pane-back {
+            transform: translateZ(-110px) translateX(36px) translateY(-14px) scale(1.06);
+            opacity: calc(0.2 + var(--arch-zoom-out, 0) * 0.65);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .arch-pane-mid {
+            transform: translateZ(-52px) translateX(18px) translateY(-8px) scale(1.03);
+            opacity: calc(0.22 + var(--arch-zoom-out, 0) * 0.78);
+            border-color: rgba(34, 211, 238, 0.16);
+        }
+        .arch-pane-front {
+            transform: translateZ(0);
+            opacity: 1;
+            background: rgba(2, 6, 14, calc(0.9 - var(--arch-zoom-out, 0) * 0.58));
+            border-color: rgba(34, 211, 238, 0.3);
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.5),
+                inset 0 0 48px rgba(34, 211, 238, 0.05);
+        }
+        .arch-pane-front .arch-wire-wrap {
+            opacity: calc(1 - var(--arch-zoom-out, 0) * 0.25);
+        }
+        .arch-stage::after {
+            content: '';
+            position: absolute;
+            inset: -8%;
+            pointer-events: none;
+            z-index: 3;
+            background: radial-gradient(ellipse 70% 65% at 50% 48%, transparent 42%, rgba(6, 8, 20, 0.55) 78%, rgba(6, 8, 20, 0.92) 100%);
+        }
+        .arch-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.38) saturate(0.7) contrast(1.05);
+            opacity: calc(0.2 + var(--arch-zoom-out, 0) * 0.85);
+            transition: opacity 0.1s linear;
+        }
+        .arch-video-veil {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 70% 60% at 50% 50%, transparent 20%, rgba(6, 8, 20, 0.55) 100%),
+                linear-gradient(180deg, rgba(6,8,20,0.25), rgba(6,8,20,0.55));
+            pointer-events: none;
+        }
+        .arch-hud-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+            background-size: 48px 48px;
+            opacity: calc(0.35 + var(--arch-zoom-out, 0) * 0.45);
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black, transparent 85%);
+            pointer-events: none;
+        }
+        .arch-hud-cross {
+            position: absolute;
+            width: 10px; height: 10px;
+            color: rgba(255,255,255,0.28);
+            font-size: 10px;
+            line-height: 10px;
+            text-align: center;
+            pointer-events: none;
+        }
+        .arch-wire-wrap {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+        }
+        #arch-wire-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        /* SVG Silhouette styles */
+        .silhouette-svg {
+            width: 55%;
+            height: 85%;
+            max-width: 220px;
+            filter: drop-shadow(0 0 20px rgba(34, 211, 238, 0.6));
+        }
+        .silhouette-figure {
+            animation: silhouetteBreathe 3s ease-in-out infinite;
+            transform-origin: center center;
+        }
+        @keyframes silhouetteBreathe {
+            0%, 100% {
+                transform: scale(1) translateY(0);
+                opacity: 0.9;
+            }
+            50% {
+                transform: scale(1.02) translateY(-2px);
+                opacity: 1;
+            }
+        }
+        .arch-bbox {
+            position: absolute;
+            border: 1.5px solid #ef4444;
+            border-radius: 2px;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+            pointer-events: none;
+            animation: bboxPulse 2.8s ease-in-out infinite;
+        }
+        .arch-bbox::before {
+            content: attr(data-label);
+            position: absolute;
+            top: -18px; left: -1px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            padding: 2px 6px;
+            white-space: nowrap;
+            border-radius: 2px;
+        }
+        .arch-bbox::after {
+            content: attr(data-conf);
+            position: absolute;
+            bottom: -15px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(6, 8, 20, 0.88);
+            color: #fff;
+            font-size: 0.5rem;
+            padding: 1px 5px;
+            border-radius: 2px;
+            white-space: nowrap;
+        }
+        .arch-bbox-person {
+            width: 26%; height: 68%;
+            left: 37%; top: 14%;
+            border-color: var(--cyan);
+            box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+            animation-delay: 0.4s;
+            opacity: calc(0.95 - var(--arch-zoom-out, 0) * 0.2);
+        }
+        .arch-bbox-person::before { background: var(--cyan); color: #060814; }
+        .arch-bbox-weapon {
+            width: 22%; height: 16%;
+            left: 56%; top: 22%;
+            animation-delay: 0s;
+        }
+        @keyframes bboxPulse {
+            0%, 100% { opacity: 0.85; }
+            50% { opacity: 1; }
+        }
+        .arch-alert {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(6, 8, 20, 0.82);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #fff;
+            font-size: 0.62rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.5rem 0.75rem;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
+        }
+        .arch-alert .alert-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+            animation: bob 1.4s ease-in-out infinite;
+        }
+        .arch-corner {
+            position: absolute;
+            width: 18px; height: 18px;
+            z-index: 5;
+            border-color: rgba(34, 211, 238, 0.5);
+            border-style: solid;
+            pointer-events: none;
+        }
+        .arch-corner.tl { top: 12px; left: 12px; border-width: 1.5px 0 0 1.5px; }
+        .arch-corner.tr { top: 12px; right: 12px; border-width: 1.5px 1.5px 0 0; }
+        .arch-corner.bl { bottom: 12px; left: 12px; border-width: 0 0 1.5px 1.5px; }
+        .arch-corner.br { bottom: 12px; right: 12px; border-width: 0 1.5px 1.5px 0; }
+        .arch-copy {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 540px;
+            margin-top: 2.25rem;
+            opacity: calc(0.35 + var(--arch-zoom-out, 0) * 0.65);
+            transform: translateY(calc((1 - var(--arch-zoom-out, 0)) * 12px));
+            transition: opacity 0.1s linear, transform 0.1s linear;
+        }
+        .arch-title {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+        .arch-subtitle {
+            color: var(--muted);
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .final-cta {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 7rem 2rem 8rem;
+        }
+        .final-cta .sec-title { margin-bottom: 1rem; }
+        .final-cta p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            max-width: 420px;
+            margin: 0 auto 2.25rem;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.9rem 1.7rem;
+        }
+
+        @media (max-width: 1024px) {
+            .advantage-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 900px) {
+            .story-visual { grid-template-columns: 1fr; gap: 1.25rem; max-width: 520px; }
+            .story-arrow { flex-direction: row; justify-content: center; }
+            .story-arrow svg { transform: rotate(90deg); }
+            .industries-header { padding: 0 1.5rem; }
+            .carousel-track { padding: 0.5rem 1.5rem 1.5rem; }
+            .carousel-progress { padding: 0 1.5rem; }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .top-bar { font-size: 0.75rem; padding: 0 0.75rem; text-align: center; }
+            .arch-stage { height: min(48vh, 420px); }
+            .architecture-section { min-height: 180vh; }
+            .flow-section, .advantage-section { padding-left: 1.25rem; padding-right: 1.25rem; }
+            .advantage-section { margin-top: -4rem; padding-top: 6.25rem; }
+            .flow-section { padding-bottom: 7rem; }
+            .advantage-grid { grid-template-columns: 1fr; max-width: 360px; }
+        }
+    
+.flow-map-btn{position:fixed;bottom:1.5rem;right:1.5rem;z-index:90;background:rgba(10,14,28,.92);border:1px solid rgba(34,211,238,.25);border-radius:999px;padding:.65rem 1rem;color:#fff;font:inherit;font-size:.8rem;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(10px)}
+.flow-map-btn:hover{border-color:#22d3ee;box-shadow:0 0 20px rgba(34,211,238,.25)}
+.flow-modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);align-items:center;justify-content:center;z-index:100;padding:1.5rem}
+.flow-modal-backdrop.open{display:flex}
+.flow-modal{width:min(520px,100%);background:#0d1224;border:1px solid rgba(34,211,238,.2);border-radius:14px;padding:1.35rem;color:#fff;font:inherit}
+.flow-modal h2{font-weight:600;margin:0 0 .35rem;font-size:1.15rem;letter-spacing:.02em}
+.flow-modal p{color:#929292;font-size:.85rem;margin:0 0 1rem}
+.flow-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1rem}
+.flow-grid a{color:#fff;text-decoration:none;padding:.85rem;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0a0e1a;font-size:.78rem;transition:border-color .2s}
+.flow-grid a:hover{border-color:#22d3ee}
+.flow-grid strong{display:block;color:#22d3ee;margin-bottom:.25rem;font-size:.7rem;letter-spacing:.08em}
+.flow-close{margin-left:auto;display:block;padding:.55rem .9rem;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+
+</style>
+</head>
+<body>
+    <div class="atmos" aria-hidden="true">
+        <div class="mesh-grid"></div>
+        <div class="orb orb-cyan"></div>
+        <div class="orb orb-magenta"></div>
+        <div class="orb orb-cyan-2"></div>
+        <div class="orb orb-magenta-2"></div>
+    </div>
+
+    <div class="top-bar">
+        Percepta partners with SDSC for advanced security AI
+        <a href="#features">See how it works →</a>
+    </div>
+
+    <nav>
+        <a href="landing-page.html" class="logo"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1.2" transform="rotate(60 16 16)"/>
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#e879f9" stroke-width="1.2" transform="rotate(-60 16 16)"/>
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1" opacity=".7"/>
+      <circle cx="16" cy="16" r="2.5" fill="#22d3ee"/>
+    </svg>
+    <span class="logo-word">percepta</span>
+  </a>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#industries">Industries</a></li>
+            <li><a href="#architecture">Product</a></li>
+            <li><a href="pod.html">Our Pod</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="login.html" class="nav-btn-ghost">Log In</a>
+            <a href="register.html" class="nav-btn">Get started</a>
+        </div>
+    </nav>
+
+    <section class="hero" id="hero">
+        <div class="hero-stage">
+            <canvas id="heroBall" width="800" height="800" aria-hidden="true"></canvas>
+            <div class="hero-copy">
+                <h1 class="hero-brand">percepta</h1>
+            </div>
+        </div>
+        <p class="hero-sub">Security that moves before the threat does. Detect weapons, theft, falls, and medical emergencies early, then alert the people who can act.</p>
+    </section>
+
+    <section class="flow-section" id="features">
+        <span class="sec-label reveal">Features</span>
+        <h2 class="sec-title reveal">From cameras to instant alerts</h2>
+        <p class="sec-sub reveal reveal-delay-1">
+            Existing camera feeds flow into Percepta. YOLO and MediaPipe flag weapons, theft, falls, and medical events — your team gets notified in seconds.
+        </p>
+
+        <div class="flow-composition reveal reveal-delay-2">
+            <div class="story-visual" aria-label="How Percepta works">
+                <div class="story-camera">
+                    <img src="assets/features-detect.png" alt="AI retail aisle detection with heatmaps, tracking paths, and bounding boxes">
+                    <div class="story-flag" aria-hidden="true">
+                        <span class="story-flag-dot"></span>
+                        Threat flagged
+                    </div>
+                </div>
+                <div class="story-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    <span>Detect</span>
+                </div>
+                <div class="story-alert">
+                    <div class="story-alert-kicker">What happens next</div>
+                    <div class="story-alert-title">Your team gets the alert</div>
+                    <p class="story-alert-body">Confidence, location, and a snapshot reach your security leads — ready for a fast decision after login.</p>
+                    <div class="story-steps">
+                        <div class="story-step"><span class="story-dot magenta"></span> Escalate to emergency services</div>
+                        <div class="story-step"><span class="story-dot cyan"></span> Broadcast SMS to your pod</div>
+                        <div class="story-step"><span class="story-dot blue"></span> Dismiss false positives</div>
+                    </div>
+                </div>
+            </div>
+            <p class="composition-caption">
+                <strong>Cameras detect. Your team decides.</strong>
+                <a href="login.html">Log in</a> after setup to run live response from the Percepta dashboard.
+            </p>
+        </div>
+
+        <div class="features-cta reveal reveal-delay-3">
+            <a href="register.html">Get started <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+
+    <hr class="glow-divider">
+
+    <section class="advantage-section" id="advantage">
+        <span class="sec-label reveal">Protection</span>
+        <h2 class="sec-title reveal">Take full advantage of Percepta</h2>
+        <p class="sec-sub reveal reveal-delay-1">One platform for the places you protect — from store floors to campus yards.</p>
+
+        <div class="advantage-grid reveal reveal-delay-2">
+            <article class="adv-card">
+                <p>Be safe in your store from burglary and weapon threats</p>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/><path d="M9.5 12.5l1.8 1.8 3.7-3.8"/></svg>
+            </article>
+            <article class="adv-card">
+                <p>Be safe when kids are in the yard or on campus</p>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 19c1.5-3.2 4-5 7-5s5.5 1.8 7 5"/><path d="M4 11h3M17 11h3"/></svg>
+            </article>
+            <article class="adv-card">
+                <p>Watch parking lots and entrances around the clock</p>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="14" height="10" rx="2"/><path d="M17 10l4 2v4l-4 2"/><circle cx="8" cy="12" r="1.5"/></svg>
+            </article>
+            <article class="adv-card">
+                <p>Alert your team the moment an incident is detected</p>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v2"/><path d="M7 9a5 5 0 0110 0c0 4 2 5 2 7H5c0-2 2-3 2-7z"/><path d="M10 20a2 2 0 004 0"/></svg>
+            </article>
+        </div>
+        <div class="adv-progress" aria-hidden="true"><span></span></div>
+    </section>
+
+    <hr class="glow-divider">
+
+    <section class="industries-section" id="industries">
+        <div class="industries-header">
+            <div>
+                <span class="sec-label reveal">Industries</span>
+                <h2 class="sec-title reveal">Proven across environments</h2>
+                <p class="reveal reveal-delay-1">Same camera feeds. Different risks. Percepta flags what matters in each space.</p>
+            </div>
+            <div class="carousel-controls reveal reveal-delay-2">
+                <button type="button" class="carousel-btn" id="carouselPrev" aria-label="Previous slide">
+                    <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="carousel-btn" id="carouselNext" aria-label="Next slide">
+                    <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="carousel-viewport reveal reveal-delay-2">
+            <div class="carousel-track" id="carouselTrack" tabindex="0" role="region" aria-label="Industry use cases">
+                <article class="case-card">
+                    <div class="case-media">
+                        <img src="https://images.pexels.com/photos/264636/pexels-photo-264636.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Retail aisle">
+                        <span class="case-tag">Retail</span>
+                    </div>
+                    <div class="case-body">
+                        <h3>Weapon detection on the floor</h3>
+                        <p>Flag knives, pistols, and rifles in store aisles before the situation escalates.</p>
+                    </div>
+                </article>
+                <article class="case-card">
+                    <div class="case-media">
+                        <img src="https://images.pexels.com/photos/3184360/pexels-photo-3184360.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Theft">
+                        <span class="case-tag">Theft</span>
+                    </div>
+                    <div class="case-body">
+                        <h3>Suspicious behavior &amp; theft</h3>
+                        <p>Spot loitering, concealment, and high-risk patterns so staff can intervene early.</p>
+                    </div>
+                </article>
+                <article class="case-card">
+                    <div class="case-media">
+                        <img src="https://images.pexels.com/photos/668300/pexels-photo-668300.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Healthcare">
+                        <span class="case-tag">Healthcare</span>
+                    </div>
+                    <div class="case-body">
+                        <h3>Medical &amp; fall monitoring</h3>
+                        <p>Watch wards and corridors for falls, aggression, and unauthorized access.</p>
+                    </div>
+                </article>
+                <article class="case-card">
+                    <div class="case-media">
+                        <img src="https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Parking">
+                        <span class="case-tag">Parking</span>
+                    </div>
+                    <div class="case-body">
+                        <h3>Parking &amp; perimeter clarity</h3>
+                        <p>Keep lots and entrances clear with live alerts when threats or incidents appear.</p>
+                    </div>
+                </article>
+                <article class="case-card">
+                    <div class="case-media">
+                        <img src="https://images.pexels.com/photos/1170412/pexels-photo-1170412.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Public space">
+                        <span class="case-tag">Public</span>
+                    </div>
+                    <div class="case-body">
+                        <h3>Public space awareness</h3>
+                        <p>Give operators a single live view across plazas, transit hubs, and campuses.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+        <div class="carousel-progress" aria-hidden="true"><span id="carouselProgress"></span></div>
+    </section>
+
+    <hr class="glow-divider">
+
+    <section class="partners-section">
+        <span class="sec-label">Trusted with</span>
+        <div class="partners-row">
+            <span class="partner"><em>SDSC</em></span>
+            <span class="partner">UC San Diego</span>
+            <span class="partner">Computer Vision Lab</span>
+            <span class="partner">Campus Safety</span>
+        </div>
+    </section>
+
+    <hr class="glow-divider">
+
+    <section class="architecture-section" id="architecture">
+        <div class="arch-sticky">
+            <div class="arch-stage" id="archStage" style="--arch-scale:1.08; --arch-zoom-out:0;">
+                <div class="arch-stack" id="archStack">
+                    <!-- Back: HUD grid -->
+                    <div class="arch-pane arch-pane-back" aria-hidden="true">
+                        <div class="arch-hud-grid"></div>
+                        <span class="arch-hud-cross" style="left:12%;top:18%">+</span>
+                        <span class="arch-hud-cross" style="left:72%;top:22%">+</span>
+                        <span class="arch-hud-cross" style="left:28%;top:68%">+</span>
+                        <span class="arch-hud-cross" style="left:82%;top:74%">+</span>
+                    </div>
+                    <!-- Mid: faded surveillance video (stronger on zoom-out) -->
+                    <div class="arch-pane arch-pane-mid" aria-hidden="true">
+                        <video class="arch-video" id="archVideo" muted loop playsinline autoplay preload="auto"
+                            poster="https://images.pexels.com/photos/2882509/pexels-photo-2882509.jpeg?auto=compress&cs=tinysrgb&w=1200">
+                            <source src="https://videos.pexels.com/video-files/3571264/3571264-hd_1920_1080_30fps.mp4" type="video/mp4">
+                        </video>
+                        <div class="arch-video-veil"></div>
+                        <div class="arch-hud-grid" style="opacity:0.4"></div>
+                    </div>
+                    <!-- Front: rotating cyan wireframe figure + detection boxes -->
+                    <div class="arch-pane arch-pane-front">
+                        <div class="arch-hud-grid" style="opacity:0.25"></div>
+                        <div class="arch-wire-wrap">
+                            <!-- ACTIVE: SVG Silhouette -->
+                            <svg class="silhouette-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <filter id="glow">
+                                        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                                        <feMerge>
+                                            <feMergeNode in="coloredBlur"/>
+                                            <feMergeNode in="SourceGraphic"/>
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+                                <g fill="#22d3ee" filter="url(#glow)" class="silhouette-figure">
+                                    <!-- Head -->
+                                    <ellipse cx="100" cy="35" rx="22" ry="26"/>
+                                    <!-- Neck -->
+                                    <rect x="92" y="58" width="16" height="15"/>
+                                    <!-- Torso -->
+                                    <path d="M70 73 L130 73 L125 160 L75 160 Z"/>
+                                    <!-- Left arm (down) -->
+                                    <path d="M70 75 L55 85 L45 130 L38 135 L35 130 L50 80 L70 73"/>
+                                    <!-- Right arm (holding gun) -->
+                                    <path d="M130 75 L145 80 L160 78 L162 85 L148 88 L135 95 L130 85"/>
+                                    <!-- Gun -->
+                                    <rect x="158" y="76" width="35" height="8" rx="1"/>
+                                    <rect x="165" y="84" width="8" height="12" rx="1"/>
+                                    <!-- Left leg -->
+                                    <path d="M75 158 L70 230 L60 280 L75 282 L85 235 L90 160"/>
+                                    <!-- Right leg -->
+                                    <path d="M110 160 L115 235 L125 282 L140 280 L130 230 L125 158"/>
+                                </g>
+                            </svg>
+                            <!-- REVERSE 2/1: Canvas version (hidden) -->
+                            <canvas id="arch-wire-canvas" aria-label="Wireframe detection visualization" style="display:none;"></canvas>
+                        </div>
+                        <div class="arch-bbox arch-bbox-person" data-label="PERSON" data-conf="96%"></div>
+                        <div class="arch-bbox arch-bbox-weapon" data-label="WEAPON DETECTED" data-conf="92%"></div>
+                        <div class="arch-corner tl"></div>
+                        <div class="arch-corner tr"></div>
+                        <div class="arch-corner bl"></div>
+                        <div class="arch-corner br"></div>
+                        <div class="arch-alert">
+                            <div class="alert-dot"></div>
+                            Incident identified — alert dispatched
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="arch-copy">
+                <span class="sec-label">Product</span>
+                <h2 class="arch-title">No blind spots</h2>
+                <p class="arch-subtitle">
+                    From the cameras on your floor to real-time alerts on your screen — Percepta keeps humans in control.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <hr class="glow-divider">
+
+    <section class="final-cta">
+        <span class="sec-label reveal">Get started</span>
+        <h2 class="sec-title reveal">Protect what matters</h2>
+        <p class="reveal reveal-delay-1">Register your organization and put live threat detection in front of your team.</p>
+        <a href="register.html" class="cta-btn reveal reveal-delay-2">Get started <span aria-hidden="true">→</span></a>
+    </section>
+
+    <script>
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) entry.target.classList.add('in-view');
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+        /* Features↔dark seams: soft scroll-linked rise (skip if reduced motion) */
+        (function initToneSeams() {
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const flow = document.querySelector('.flow-section');
+            const adv = document.querySelector('.advantage-section');
+            if (!flow || !adv) return;
+
+            function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+
+            function updateSeams() {
+                if (reduce.matches) {
+                    flow.style.setProperty('--seam-enter', '0');
+                    flow.style.setProperty('--seam-exit', '0');
+                    adv.style.setProperty('--adv-rise', '0');
+                    return;
+                }
+                const vh = window.innerHeight || 1;
+                const flowRect = flow.getBoundingClientRect();
+                const advRect = adv.getBoundingClientRect();
+
+                /* Top: dark hero lip eases as Features enters viewport */
+                const enterT = clamp(1 - flowRect.top / (vh * 0.55), 0, 1);
+                const seamEnter = (1 - enterT) * 18 - enterT * 10;
+                flow.style.setProperty('--seam-enter', seamEnter.toFixed(2));
+
+                /* Bottom: dark panel rises into light as Advantage approaches */
+                const exitAnchor = flowRect.bottom - vh * 0.15;
+                const exitT = clamp(1 - exitAnchor / (vh * 0.85), 0, 1);
+                const seamExit = (exitT - 0.35) * 28;
+                flow.style.setProperty('--seam-exit', seamExit.toFixed(2));
+
+                const riseT = clamp(1 - advRect.top / (vh * 0.9), 0, 1);
+                const advRise = (0.45 - riseT) * 36;
+                adv.style.setProperty('--adv-rise', advRise.toFixed(2));
+            }
+
+            let ticking = false;
+            function onScroll() {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    updateSeams();
+                    ticking = false;
+                });
+            }
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll, { passive: true });
+            reduce.addEventListener?.('change', updateSeams);
+            updateSeams();
+        })();
+
+        /* Scale-style zoom: scroll out → faded video + HUD; scroll in → wireframe dominate */
+        const archSection = document.querySelector('.architecture-section');
+        const archStage = document.getElementById('archStage');
+        const archStack = document.getElementById('archStack');
+        const archVideo = document.getElementById('archVideo');
+        function updateArchZoom() {
+            if (!archSection || !archStage || !archStack) return;
+            const rect = archSection.getBoundingClientRect();
+            const travel = Math.max(1, archSection.offsetHeight - window.innerHeight);
+            const p = Math.max(0, Math.min(1, -rect.top / travel));
+            // 0 = zoomed in on figure, 1 = zoomed out revealing faded video + HUD
+            const zoomOut = p;
+            const scale = 1.18 - zoomOut * 0.38;
+            const rotX = 12 + zoomOut * 10;
+            const rotY = -24 + zoomOut * 18;
+            archStage.style.setProperty('--arch-scale', scale.toFixed(4));
+            archStage.style.setProperty('--arch-zoom-out', zoomOut.toFixed(4));
+            archStack.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${scale})`;
+            if (archVideo && archVideo.paused) archVideo.play().catch(() => {});
+        }
+        window.addEventListener('scroll', updateArchZoom, { passive: true });
+        window.addEventListener('resize', updateArchZoom, { passive: true });
+        updateArchZoom();
+        archVideo?.play?.().catch(() => {});
+
+        const track = document.getElementById('carouselTrack');
+        const prevBtn = document.getElementById('carouselPrev');
+        const nextBtn = document.getElementById('carouselNext');
+        const progressBar = document.getElementById('carouselProgress');
+
+        function cardStep() {
+            const card = track?.querySelector('.case-card');
+            if (!card || !track) return 400;
+            const styles = getComputedStyle(track);
+            const gap = parseFloat(styles.columnGap || styles.gap) || 20;
+            return card.getBoundingClientRect().width + gap;
+        }
+        function updateCarouselUI() {
+            if (!track || !prevBtn || !nextBtn) return;
+            const maxScroll = track.scrollWidth - track.clientWidth;
+            const left = track.scrollLeft;
+            prevBtn.disabled = left <= 4;
+            nextBtn.disabled = left >= maxScroll - 4;
+            if (progressBar && maxScroll > 0) {
+                const ratio = Math.min(1, Math.max(0, left / maxScroll));
+                const thumb = Math.max(18, (track.clientWidth / track.scrollWidth) * 100);
+                progressBar.style.width = `${thumb}%`;
+                progressBar.style.transform = `translateX(${(ratio * (100 - thumb) / thumb) * 100}%)`;
+            } else if (progressBar) {
+                progressBar.style.width = '100%';
+                progressBar.style.transform = 'none';
+            }
+        }
+        function scrollCarousel(dir) {
+            if (!track) return;
+            track.scrollBy({ left: dir * cardStep(), behavior: 'smooth' });
+        }
+        prevBtn?.addEventListener('click', () => scrollCarousel(-1));
+        nextBtn?.addEventListener('click', () => scrollCarousel(1));
+        track?.addEventListener('scroll', () => requestAnimationFrame(updateCarouselUI), { passive: true });
+        track?.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') { e.preventDefault(); scrollCarousel(1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); scrollCarousel(-1); }
+        });
+        let isDown = false, startX = 0, startScroll = 0, dragged = false;
+        track?.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            isDown = true; dragged = false; startX = e.clientX; startScroll = track.scrollLeft;
+            track.setPointerCapture?.(e.pointerId);
+        });
+        track?.addEventListener('pointermove', (e) => {
+            if (!isDown) return;
+            const dx = e.clientX - startX;
+            if (Math.abs(dx) > 4) dragged = true;
+            track.scrollLeft = startScroll - dx;
+        });
+        const endDrag = () => { isDown = false; };
+        track?.addEventListener('pointerup', endDrag);
+        track?.addEventListener('pointercancel', endDrag);
+        track?.addEventListener('click', (e) => { if (dragged) e.preventDefault(); }, true);
+        window.addEventListener('resize', updateCarouselUI, { passive: true });
+        updateCarouselUI();
+
+
+        /* ARC cyan wireframe figure + weapon (Product pane) */
+        (function () {
+            const canvas = document.getElementById('arch-wire-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w = 0, h = 0, dpr = 1, t = 0, raf = 0;
+
+            function sphereShell(cx, cy, cz, rx, ry, rz, latN, lonN, glow) {
+                const pts = [];
+                for (let i = 0; i <= latN; i++) {
+                    const v = i / latN;
+                    const phi = v * Math.PI;
+                    const y = cy + Math.cos(phi) * ry;
+                    const rScale = Math.sin(phi);
+                    for (let j = 0; j < lonN; j++) {
+                        const th = (j / lonN) * Math.PI * 2;
+                        pts.push({
+                            x: cx + Math.cos(th) * rx * rScale,
+                            y,
+                            z: cz + Math.sin(th) * rz * rScale,
+                            glow
+                        });
+                    }
+                }
+                return pts;
+            }
+
+            function tube(x0, y0, z0, x1, y1, z1, r, segs, ringN, glow) {
+                const pts = [];
+                for (let i = 0; i <= segs; i++) {
+                    const u = i / segs;
+                    const px = x0 + (x1 - x0) * u;
+                    const py = y0 + (y1 - y0) * u;
+                    const pz = z0 + (z1 - z0) * u;
+                    const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+                    const len = Math.hypot(dx, dy, dz) || 1;
+                    // orthonormal basis
+                    let ax = -dy / len, ay = dx / len, az = 0;
+                    if (Math.abs(dx) + Math.abs(dy) < 1e-4) { ax = 1; ay = 0; }
+                    const al = Math.hypot(ax, ay, az) || 1;
+                    ax /= al; ay /= al; az /= al;
+                    const bx = ay * dz / len - az * dy / len;
+                    const by = az * dx / len - ax * dz / len;
+                    const bz = ax * dy / len - ay * dx / len;
+                    for (let j = 0; j < ringN; j++) {
+                        const a = (j / ringN) * Math.PI * 2;
+                        const ca = Math.cos(a), sa = Math.sin(a);
+                        pts.push({
+                            x: px + (ax * ca + bx * sa) * r,
+                            y: py + (ay * ca + by * sa) * r,
+                            z: pz + (az * ca + bz * sa) * r,
+                            glow
+                        });
+                    }
+                }
+                return pts;
+            }
+
+            function buildFigure() {
+                const pts = [];
+                // Head — reduced density for performance
+                pts.push(...sphereShell(0, -0.74, 0, 0.145, 0.165, 0.135, 10, 14, 1.35));
+                pts.push(...sphereShell(0, -0.74, 0.02, 0.11, 0.13, 0.1, 8, 10, 1.15));
+                for (let i = 0; i < 8; i++) {
+                    const u = i / 7;
+                    pts.push({ x: -0.045 + u * 0.02, y: -0.78, z: 0.12, glow: 1.5 });
+                    pts.push({ x: 0.045 - u * 0.02, y: -0.78, z: 0.12, glow: 1.5 });
+                    pts.push({ x: 0, y: -0.8 + u * 0.18, z: 0.125 - u * 0.015, glow: 1.55 });
+                }
+                for (let i = 0; i < 6; i++) {
+                    const a = (i / 5) * Math.PI;
+                    pts.push({ x: Math.cos(a) * 0.05, y: -0.68, z: 0.11 + Math.sin(a) * 0.02, glow: 1.35 });
+                }
+                pts.push(...tube(0, -0.56, 0, 0, -0.45, 0, 0.05, 4, 6, 1.05));
+                for (let row = 0; row < 10; row++) {
+                    const u = row / 9;
+                    const y = -0.43 + u * 0.76;
+                    const rx = 0.19 + Math.sin(u * Math.PI) * 0.055;
+                    const rz = 0.11 + Math.sin(u * Math.PI) * 0.04;
+                    for (let j = 0; j < 14; j++) {
+                        const a = (j / 14) * Math.PI * 2;
+                        pts.push({ x: Math.cos(a) * rx, y: y, z: Math.sin(a) * rz, glow: 1.08 });
+                    }
+                }
+                pts.push(...sphereShell(-0.22, -0.36, 0, 0.07, 0.055, 0.06, 4, 6, 1.1));
+                pts.push(...sphereShell(0.22, -0.36, 0, 0.07, 0.055, 0.06, 4, 6, 1.1));
+                pts.push(...tube(-0.09, 0.32, 0.02, -0.11, 0.98, 0.04, 0.055, 8, 6, 0.98));
+                pts.push(...tube(0.09, 0.32, 0.02, 0.11, 0.98, 0.04, 0.055, 8, 6, 0.98));
+                pts.push(...tube(-0.24, -0.32, 0.02, -0.34, 0.14, 0.05, 0.042, 8, 6, 0.98));
+                pts.push(...tube(0.22, -0.3, 0.04, 0.36, -0.14, 0.18, 0.042, 8, 6, 1.1));
+                pts.push(...tube(0.18, -0.28, 0.06, 0.3, -0.08, 0.2, 0.038, 5, 5, 1.05));
+                pts.push(...tube(0.26, -0.16, 0.15, 0.78, -0.19, 0.24, 0.03, 10, 6, 1.5));
+                pts.push(...tube(0.78, -0.19, 0.24, 0.9, -0.19, 0.26, 0.016, 4, 5, 1.55));
+                pts.push(...tube(0.26, -0.16, 0.15, 0.12, -0.12, 0.08, 0.034, 5, 6, 1.4));
+                pts.push(...tube(0.42, -0.14, 0.17, 0.44, 0.02, 0.14, 0.022, 4, 5, 1.45));
+                pts.push(...tube(0.55, -0.17, 0.2, 0.56, -0.08, 0.18, 0.018, 3, 5, 1.35));
+                for (let i = 0; i < 6; i++) {
+                    pts.push({ x: 0.34 + i * 0.018, y: -0.12, z: 0.17, glow: 1.3 });
+                }
+                return pts;
+            }
+
+            function buildLinks(points) {
+                const L = [];
+                const maxD = 0.095;
+                for (let i = 0; i < points.length; i++) {
+                    const near = [];
+                    for (let j = i + 1; j < points.length; j++) {
+                        const dx = points[i].x - points[j].x;
+                        const dy = points[i].y - points[j].y;
+                        const dz = points[i].z - points[j].z;
+                        const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                        if (d < maxD && d > 0.01) near.push({ j, d });
+                    }
+                    near.sort((a, b) => a.d - b.d);
+                    near.slice(0, 4).forEach(({ j, d }) => L.push({ i, j, d }));
+                }
+                return L;
+            }
+
+            const pts = buildFigure();
+            const links = buildLinks(pts);
+
+            function resize() {
+                const parent = canvas.parentElement;
+                const rect = parent.getBoundingClientRect();
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = Math.max(1, rect.width);
+                h = Math.max(1, rect.height);
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function rot(p, rotY, rotX) {
+                let x = p.x, y = p.y, z = p.z;
+                let y1 = y * Math.cos(rotX) - z * Math.sin(rotX);
+                let z1 = y * Math.sin(rotX) + z * Math.cos(rotX);
+                y = y1; z = z1;
+                let x1 = x * Math.cos(rotY) + z * Math.sin(rotY);
+                z1 = -x * Math.sin(rotY) + z * Math.cos(rotY);
+                return { x: x1, y, z: z1, glow: p.glow };
+            }
+
+            /* ACTIVE VERSION: SVG silhouette - no canvas animation needed */
+            function frame() {
+                // SVG handles animation via CSS - just keep resize working
+                // No animation loop needed - this function can be empty or removed
+            }
+
+            /* ========== REVERSE 2: Stick figure version ==========
+            function frame() {
+                t += 0.016;
+                ctx.clearRect(0, 0, w, h);
+                const cx = w * 0.48, cy = h * 0.5;
+                const S = Math.min(w, h) * 0.38;
+
+                // Natural breathing sway
+                const breathe = Math.sin(t * 0.5) * 0.015;
+                const armSway = Math.sin(t * 0.7) * 2;
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(breathe);
+                ctx.scale(S / 100, S / 100);
+
+                // Draw silhouette - no shadowBlur for performance
+                ctx.fillStyle = 'rgba(34, 211, 238, 0.95)';
+                ctx.strokeStyle = 'rgba(34, 235, 255, 1)';
+                ctx.lineWidth = 2;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                // Head
+                ctx.beginPath();
+                ctx.arc(0, -65, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Body + legs + arms in one path
+                ctx.beginPath();
+                ctx.moveTo(0, -53);
+                ctx.lineTo(0, -10);
+                ctx.lineTo(-15, 50);
+                ctx.moveTo(0, -10);
+                ctx.lineTo(15, 50);
+                ctx.moveTo(0, -45);
+                ctx.lineTo(-20, -25 + armSway);
+                ctx.lineTo(-25, -15 + armSway);
+                ctx.moveTo(0, -40);
+                ctx.lineTo(25, -30);
+                ctx.lineTo(70, -32);
+                ctx.moveTo(25, -30);
+                ctx.lineTo(28, -20);
+                ctx.lineTo(70, -22);
+                ctx.lineTo(70, -32);
+                ctx.stroke();
+
+                ctx.restore();
+                raf = requestAnimationFrame(frame);
+            }
+            ========== END REVERSE 2 ==========*/
+
+            /* COMMENTED OUT - Original complex wireframe code
+            function frameOriginal() {
+                t += 0.025;
+                ctx.clearRect(0, 0, w, h);
+                const cx = w * 0.48, cy = h * 0.5;
+                const S = Math.min(w, h) * 0.4;
+                const rotY = t * 1.2;
+                const rotX = 0.1 + Math.sin(t * 0.3) * 0.035;
+
+                const bloom = ctx.createRadialGradient(cx, cy - S * 0.08, 0, cx, cy, S * 1.25);
+                bloom.addColorStop(0, 'rgba(34, 211, 238, 0.24)');
+                bloom.addColorStop(0.35, 'rgba(34, 211, 238, 0.07)');
+                bloom.addColorStop(1, 'transparent');
+                ctx.fillStyle = bloom;
+                ctx.beginPath();
+                ctx.arc(cx, cy, S * 1.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                const proj = pts.map((p) => {
+                    const q = rot(p, rotY, rotX);
+                    return { sx: cx + q.x * S, sy: cy + q.y * S, z: q.z, glow: q.glow };
+                });
+
+                ctx.lineCap = 'round';
+                ctx.shadowColor = 'rgba(34, 211, 238, 0.7)';
+                ctx.shadowBlur = 6;
+                for (const L of links) {
+                    const a = proj[L.i], b = proj[L.j];
+                    if (!a || !b) continue;
+                    const depth = (a.z + b.z) * 0.5;
+                    if (depth < -0.2) continue;
+                    const alpha = (0.18 + (depth + 0.5) * 0.55) * (1 - L.d / 0.095);
+                    ctx.strokeStyle = 'rgba(34, 235, 255,' + Math.min(0.95, alpha * 1.7) + ')';
+                    ctx.lineWidth = 0.55 + (depth + 0.5) * 0.9;
+                    ctx.beginPath();
+                    ctx.moveTo(a.sx, a.sy);
+                    ctx.lineTo(b.sx, b.sy);
+                    ctx.stroke();
+                }
+                ctx.shadowBlur = 0;
+
+                proj.sort((a, b) => a.z - b.z);
+                for (const p of proj) {
+                    const depth = (p.z + 1) / 2;
+                    const alpha = (0.3 + depth * 0.7) * (p.glow || 1);
+                    const size = 0.7 + depth * 1.4 * (p.glow || 1);
+                    ctx.fillStyle = 'rgba(140, 245, 255,' + Math.min(0.98, alpha) + ')';
+                    ctx.beginPath();
+                    ctx.arc(p.sx, p.sy, size * 0.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                raf = requestAnimationFrame(frame);
+            }
+            END COMMENTED OUT */
+
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+            // ensure size after sticky layout settles
+            requestAnimationFrame(resize);
+            frame();
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) cancelAnimationFrame(raf);
+                else frame();
+            });
+        })();
+
+
+        /* Soft BYNARIO particle cloud — cyan↔magenta dichromy + surface ember sparkles */
+        (function () {
+            const canvas = document.getElementById('heroBall');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            /* Soft BYNARIO mesh — smaller airy blue, not disco */
+            const SURFACE = 560;
+            const INNER = 160;
+            const LINK_DIST = 0.18;
+            const MAX_LINKS = 3;
+            const CAM_Z = 2.7;
+            const FOCAL = 2.25;
+            const YAW_SPEED = 0.007;
+            const EMBER_COUNT = 24;
+
+            let w = 0, h = 0, dpr = 1, yaw = 0, pitch = 0.22, raf = 0, t = 0, visible = true;
+            const pts = [];
+            const links = [];
+            const embers = []; /* surface-bound energy sparkles — never flung */
+
+            /* Cyan / blue ↔ magenta / pink (strong dichromy) */
+            const CYAN = [34, 211, 238];
+            const BLUE = [59, 130, 246];
+            const MAGENTA = [232, 121, 249];
+            const PINK = [244, 114, 182];
+
+            function mix3(a, b, u) {
+                return [
+                    a[0] + (b[0] - a[0]) * u,
+                    a[1] + (b[1] - a[1]) * u,
+                    a[2] + (b[2] - a[2]) * u
+                ];
+            }
+
+            /* Hemisphere tint from rotated X: left cyan/blue, right magenta/pink */
+            function dichromy(qx, qy) {
+                const side = Math.max(0, Math.min(1, (qx + 1) * 0.5));
+                const cool = mix3(CYAN, BLUE, 0.35 + 0.35 * Math.max(0, -qy));
+                const warm = mix3(MAGENTA, PINK, 0.4 + 0.3 * Math.max(0, qy));
+                /* Soft mid blend so contrast is strong but not a hard seam */
+                const edge = side * side * (3 - 2 * side);
+                const c = mix3(cool, warm, edge);
+                return {
+                    r: Math.round(c[0]),
+                    g: Math.round(c[1]),
+                    b: Math.round(c[2]),
+                    side: edge
+                };
+            }
+
+            function fibSphere(n, radius, sizeBase) {
+                const out = [];
+                const golden = Math.PI * (3 - Math.sqrt(5));
+                for (let i = 0; i < n; i++) {
+                    const y = 1 - (i / Math.max(1, n - 1)) * 2;
+                    const r = Math.sqrt(Math.max(0, 1 - y * y)) * radius;
+                    const th = golden * i;
+                    out.push({
+                        x: Math.cos(th) * r,
+                        y: y * radius,
+                        z: Math.sin(th) * r,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 0.55 + Math.random() * 1.35,
+                        size: sizeBase * (0.5 + Math.random() * 0.95),
+                        bright: 0.5 + Math.random() * 0.5,
+                        surface: radius > 0.85
+                    });
+                }
+                return out;
+            }
+
+            function fillVolume(n) {
+                const out = [];
+                for (let i = 0; i < n; i++) {
+                    let x, y, z, rr;
+                    do {
+                        x = Math.random() * 2 - 1;
+                        y = Math.random() * 2 - 1;
+                        z = Math.random() * 2 - 1;
+                        rr = x * x + y * y + z * z;
+                    } while (rr > 1 || rr < 0.02);
+                    const s = 0.22 + Math.pow(Math.random(), 0.7) * 0.72;
+                    const inv = s / Math.sqrt(rr);
+                    out.push({
+                        x: x * inv, y: y * inv, z: z * inv,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 0.45 + Math.random() * 1.15,
+                        size: 0.32 + Math.random() * 0.48,
+                        bright: 0.3 + Math.random() * 0.4,
+                        surface: false
+                    });
+                }
+                return out;
+            }
+
+            function buildLinks(points) {
+                const L = [];
+                const cell = LINK_DIST;
+                const grid = new Map();
+                const keyOf = (x, y, z) => (Math.floor(x / cell) + ',' + Math.floor(y / cell) + ',' + Math.floor(z / cell));
+                for (let i = 0; i < points.length; i++) {
+                    const p = points[i];
+                    const k = keyOf(p.x, p.y, p.z);
+                    let bucket = grid.get(k);
+                    if (!bucket) { bucket = []; grid.set(k, bucket); }
+                    bucket.push(i);
+                }
+                for (let i = 0; i < points.length; i += 3) {
+                    const p = points[i];
+                    const cx0 = Math.floor(p.x / cell);
+                    const cy0 = Math.floor(p.y / cell);
+                    const cz0 = Math.floor(p.z / cell);
+                    const near = [];
+                    for (let dx = -1; dx <= 1; dx++) {
+                        for (let dy = -1; dy <= 1; dy++) {
+                            for (let dz = -1; dz <= 1; dz++) {
+                                const bucket = grid.get((cx0 + dx) + ',' + (cy0 + dy) + ',' + (cz0 + dz));
+                                if (!bucket) continue;
+                                for (let b = 0; b < bucket.length; b++) {
+                                    const j = bucket[b];
+                                    if (j <= i) continue;
+                                    const q = points[j];
+                                    const ddx = p.x - q.x, ddy = p.y - q.y, ddz = p.z - q.z;
+                                    const d = Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz);
+                                    if (d < LINK_DIST && d > 0.02) near.push({ j, d });
+                                }
+                            }
+                        }
+                    }
+                    near.sort((a, b) => a.d - b.d);
+                    const take = Math.min(MAX_LINKS, near.length);
+                    for (let k = 0; k < take; k++) L.push({ i, j: near[k].j, d: near[k].d });
+                }
+                return L;
+            }
+
+            function resize() {
+                const stage = canvas.parentElement;
+                const rect = stage ? stage.getBoundingClientRect() : null;
+                const css = Math.max(160, Math.round(rect && rect.width ? Math.min(rect.width, rect.height || rect.width) : Math.min(380, window.innerWidth * 0.72)));
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = css; h = css;
+                canvas.style.width = '100%';
+                canvas.style.height = '100%';
+                canvas.width = Math.max(1, Math.floor(w * dpr));
+                canvas.height = Math.max(1, Math.floor(h * dpr));
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function rotate(p, rotY, rotX) {
+                let x = p.x, y = p.y, z = p.z;
+                let y1 = y * Math.cos(rotX) - z * Math.sin(rotX);
+                let z1 = y * Math.sin(rotX) + z * Math.cos(rotX);
+                y = y1; z = z1;
+                let x1 = x * Math.cos(rotY) + z * Math.sin(rotY);
+                z1 = -x * Math.sin(rotY) + z * Math.cos(rotY);
+                return { x: x1, y, z: z1 };
+            }
+
+            function project(q, cx, cy, R) {
+                const depth = CAM_Z - q.z;
+                const persp = FOCAL / Math.max(0.45, depth);
+                return { sx: cx + q.x * R * persp, sy: cy + q.y * R * persp, z: q.z, persp: persp };
+            }
+
+            /* Embers ride a surface point — flicker in place like fire / electricity bleed */
+            function seedEmbers() {
+                embers.length = 0;
+                const surfaceN = Math.min(SURFACE, pts.length);
+                for (let i = 0; i < EMBER_COUNT; i++) {
+                    embers.push({
+                        idx: Math.floor(Math.random() * surfaceN),
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 1.8 + Math.random() * 3.2,
+                        life: Math.random(),
+                        pulse: 0.012 + Math.random() * 0.02,
+                        size: 1.1 + Math.random() * 2.2,
+                        hot: Math.random() > 0.45
+                    });
+                }
+            }
+
+            pts.push(...fibSphere(SURFACE, 1, 0.7));
+            pts.push(...fibSphere(90, 0.58, 0.42));
+            pts.push(...fillVolume(INNER));
+            links.push(...buildLinks(pts));
+            seedEmbers();
+            resize();
+            window.addEventListener('resize', resize, { passive: true });
+
+            function frame() {
+                t += 0.016;
+                yaw += YAW_SPEED;
+                pitch = 0.22 + Math.sin(yaw * 0.35) * 0.06;
+                if (w < 2 || h < 2) resize();
+
+                ctx.clearRect(0, 0, w, h);
+                const cx = w / 2, cy = h / 2;
+                const R = Math.min(w, h) * 0.38;
+
+                /* Soft volumetric bloom — airy, not disco */
+                const bloomC = ctx.createRadialGradient(cx - R * 0.22, cy - R * 0.06, 0, cx - R * 0.08, cy, R * 1.2);
+                bloomC.addColorStop(0, 'rgba(34, 211, 238, 0.1)');
+                bloomC.addColorStop(0.5, 'rgba(59, 130, 246, 0.04)');
+                bloomC.addColorStop(1, 'transparent');
+                ctx.fillStyle = bloomC;
+                ctx.beginPath();
+                ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
+                ctx.fill();
+
+                const bloomM = ctx.createRadialGradient(cx + R * 0.24, cy + R * 0.04, 0, cx + R * 0.1, cy, R * 1.15);
+                bloomM.addColorStop(0, 'rgba(232, 121, 249, 0.08)');
+                bloomM.addColorStop(0.5, 'rgba(244, 114, 182, 0.03)');
+                bloomM.addColorStop(1, 'transparent');
+                ctx.fillStyle = bloomM;
+                ctx.beginPath();
+                ctx.arc(cx, cy, R * 1.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.7);
+                core.addColorStop(0, 'rgba(180, 210, 255, 0.06)');
+                core.addColorStop(0.6, 'rgba(120, 80, 180, 0.02)');
+                core.addColorStop(1, 'transparent');
+                ctx.fillStyle = core;
+                ctx.beginPath();
+                ctx.arc(cx, cy, R * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                const proj = new Array(pts.length);
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    const q = rotate(p, yaw, pitch);
+                    const pr = project(q, cx, cy, R);
+                    const tint = dichromy(q.x, q.y);
+                    proj[i] = {
+                        sx: pr.sx, sy: pr.sy, z: pr.z, persp: pr.persp,
+                        qx: q.x, qy: q.y,
+                        phase: p.phase, speed: p.speed, size: p.size, bright: p.bright,
+                        surface: p.surface, tint: tint
+                    };
+                }
+
+                /* Faint dichromy mesh — soft links, not a disco wireframe */
+                ctx.lineCap = 'round';
+                ctx.shadowBlur = 0;
+                for (let n = 0; n < links.length; n++) {
+                    const L = links[n];
+                    const a = proj[L.i], b = proj[L.j];
+                    if (!a || !b) continue;
+                    const depth = (a.z + b.z) * 0.5;
+                    if (depth < -0.5) continue;
+                    const depthNorm = (depth + 1) * 0.5;
+                    const alpha = (0.025 + depthNorm * 0.09) * (1 - L.d / LINK_DIST);
+                    const midSide = (a.tint.side + b.tint.side) * 0.5;
+                    const lr = Math.round(34 + midSide * (232 - 34));
+                    const lg = Math.round(211 + midSide * (121 - 211));
+                    const lb = Math.round(238 + midSide * (249 - 238));
+                    ctx.strokeStyle = 'rgba(' + lr + ',' + lg + ',' + lb + ',' + Math.min(0.14, alpha) + ')';
+                    ctx.lineWidth = 0.3 + depthNorm * 0.22;
+                    ctx.beginPath();
+                    ctx.moveTo(a.sx, a.sy);
+                    ctx.lineTo(b.sx, b.sy);
+                    ctx.stroke();
+                }
+
+                /* Soft particle cloud with in-place twinkle */
+                proj.sort((a, b) => a.z - b.z);
+                for (let i = 0; i < proj.length; i++) {
+                    const p = proj[i];
+                    const depthNorm = (p.z + 1) * 0.5;
+                    const sparkle = 0.72
+                        + 0.14 * Math.sin(t * p.speed * 1.4 + p.phase)
+                        + 0.08 * Math.sin(t * p.speed * 3.1 + p.phase * 1.7);
+                    const tw = Math.max(0.55, Math.min(1.05, sparkle));
+                    const alpha = (0.16 + depthNorm * 0.55) * p.bright * tw;
+                    const size = p.size * p.persp * (0.28 + depthNorm * 0.72) * (0.85 + tw * 0.18);
+                    /* Mild white lift — keep cyan↔magenta contrast readable */
+                    const lift = 0.08 + depthNorm * 0.18;
+                    const r = Math.round(p.tint.r + (255 - p.tint.r) * lift);
+                    const g = Math.round(p.tint.g + (255 - p.tint.g) * lift);
+                    const b = Math.round(p.tint.b + (255 - p.tint.b) * lift * 0.7);
+                    ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + Math.min(0.95, alpha) + ')';
+                    ctx.beginPath();
+                    ctx.arc(p.sx, p.sy, Math.max(0.4, size), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                /* Surface electricity / fire radiation — embers cling to sphere, no trails */
+                for (let i = 0; i < embers.length; i++) {
+                    const e = embers[i];
+                    e.life += e.pulse;
+                    if (e.life > 1) {
+                        e.life = 0;
+                        e.idx = Math.floor(Math.random() * Math.min(SURFACE, pts.length));
+                        e.phase = Math.random() * Math.PI * 2;
+                        e.hot = Math.random() > 0.45;
+                    }
+                    const base = proj[e.idx];
+                    if (!base || base.z < -0.15) continue;
+
+                    /* Envelope: soft rise/fall — ember glow, not a streak */
+                    const envelope = Math.sin(e.life * Math.PI);
+                    const flicker = 0.65 + 0.35 * Math.sin(t * e.speed * 4.5 + e.phase);
+                    const a = envelope * flicker * (0.55 + (base.z + 1) * 0.22);
+                    if (a < 0.04) continue;
+
+                    const tint = base.tint;
+                    const hotLift = e.hot ? 0.55 : 0.28;
+                    const er = Math.round(tint.r + (255 - tint.r) * hotLift);
+                    const eg = Math.round(tint.g + (255 - tint.g) * (hotLift * 0.85));
+                    const eb = Math.round(tint.b + (255 - tint.b) * (hotLift * 0.7));
+                    const sz = e.size * base.persp * (0.7 + envelope * 0.9);
+
+                    /* Tiny energy bleed halo — stays on the surface point */
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = 'rgba(' + tint.r + ',' + tint.g + ',' + tint.b + ',' + (a * 0.22) + ')';
+                    ctx.beginPath();
+                    ctx.arc(base.sx, base.sy, Math.max(1.4, sz * 2.4), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.shadowColor = 'rgba(' + er + ',' + eg + ',' + eb + ',' + (0.15 + a * 0.2) + ')';
+                    ctx.shadowBlur = 3 + a * 5;
+                    ctx.fillStyle = 'rgba(' + er + ',' + eg + ',' + eb + ',' + Math.min(0.55, a * 0.7) + ')';
+                    ctx.beginPath();
+                    ctx.arc(base.sx, base.sy, Math.max(0.45, sz * 0.7), 0, Math.PI * 2);
+                    ctx.fill();
+
+                    /* Soft core */
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = 'rgba(255, 255, 255,' + (a * 0.28) + ')';
+                    ctx.beginPath();
+                    ctx.arc(base.sx, base.sy, Math.max(0.25, sz * 0.22), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+
+                if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+                else raf = 0;
+            }
+
+            function startLoop() {
+                if (raf || !visible || document.hidden) return;
+                raf = requestAnimationFrame(frame);
+            }
+            function stopLoop() {
+                if (!raf) return;
+                cancelAnimationFrame(raf);
+                raf = 0;
+            }
+
+            raf = requestAnimationFrame(frame);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) stopLoop();
+                else startLoop();
+            });
+            if ('IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    visible = entries.some((e) => e.isIntersecting);
+                    if (visible) startLoop();
+                    else stopLoop();
+                }, { root: null, threshold: 0.05 });
+                io.observe(canvas);
+            }
+            canvas.dataset.sphereReady = '1';
+            canvas.dataset.sphereStyle = 'bynario-soft-mesh-v2';
+        })();
+
+
+
+    </script>
+
+<button type="button" class="flow-map-btn" id="flow-open">→ Flow Map</button>
+<div class="flow-modal-backdrop" id="flow-modal" role="dialog" aria-modal="true">
+  <div class="flow-modal">
+    <h2>Flow map — jump to any screen</h2>
+    <p>All pages in this prototype. Use this to test out-of-order.</p>
+    <div class="flow-grid">
+      <a href="landing-page.html"><strong>01</strong>Landing / Onboarding</a>
+      <a href="register.html"><strong>02</strong>Admin Registration (6 steps)</a>
+      <a href="login.html"><strong>03</strong>Login</a>
+      <a href="your-pod.html"><strong>04</strong>Pods (Admin Dashboard)</a>
+      <a href="join.html"><strong>05</strong>Employee Registration</a>
+      <a href="dashboard.html"><strong>06</strong>Dashboard (Live + Alerts)</a>
+      <a href="history.html"><strong>07</strong>Alert History</a>
+      <a href="pod.html"><strong>08</strong>Our Pod / Meet the Team</a>
+    </div>
+    <button type="button" class="flow-close" id="flow-close">Close</button>
+  </div>
+</div>
+<script>
+(function(){
+  const fm=document.getElementById('flow-modal');
+  const open=document.getElementById('flow-open');
+  const close=document.getElementById('flow-close');
+  if(!fm||!open) return;
+  open.onclick=()=>fm.classList.add('open');
+  close&&(close.onclick=()=>fm.classList.remove('open'));
+  fm.onclick=e=>{if(e.target===fm)fm.classList.remove('open')};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')fm.classList.remove('open')});
+})();
+</script>
+
+</body>
+</html>

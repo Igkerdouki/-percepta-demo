@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Percepta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060814;
+  --cyan: #22d3ee;
+  --magenta: #e879f9;
+  --fg: #fff;
+  --muted: #929292;
+  --ok: #4ade80;
+  --err: #f87171;
+  --purple: #a855f7;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, button, input, select { font-family: "Space Grotesk", system-ui, sans-serif; }
+body {
+  min-height: 100vh; color: var(--fg);
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem 1.25rem;
+  background:
+    radial-gradient(ellipse 50% 40% at 15% 20%, rgba(232,121,249,.14), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 85% 80%, rgba(34,211,238,.12), transparent 55%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+.register { width: 100%; max-width: 460px; position: relative; }
+.panel {
+  width: 100%; padding: 2rem 1.75rem 1.75rem;
+  background: rgba(13,18,36,.72); border: 1px solid rgba(34,211,238,.18);
+  border-radius: 16px; backdrop-filter: blur(16px);
+  box-shadow: 0 0 60px rgba(232,121,249,.08), 0 30px 80px rgba(0,0,0,.4);
+  position: relative;
+}
+.panel::before { content: ''; position: absolute; top: 0; left: 0; width: 18px; height: 18px; border-top: 1px solid var(--cyan); border-left: 1px solid var(--cyan); }
+.panel::after { content: ''; position: absolute; bottom: 0; right: 0; width: 18px; height: 18px; border-bottom: 1px solid var(--magenta); border-right: 1px solid var(--magenta); }
+.step-badge { position: absolute; top: 1.1rem; right: 1.25rem; font-size: .8rem; color: var(--muted); z-index: 1; }
+.step { display: none; }
+.step.active { display: block; }
+h1 { font-size: clamp(1.6rem, 4vw, 2rem); font-weight: 600; letter-spacing: .02em; margin-bottom: .4rem; }
+.subtitle { color: var(--muted); font-size: .95rem; font-weight: 300; margin-bottom: 1.75rem; }
+.form-group { margin-bottom: 1.1rem; position: relative; }
+label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .4rem; }
+input, select {
+  width: 100%; padding: .9rem 2.5rem .9rem 1rem;
+  background: rgba(10,14,28,.85); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px; color: var(--fg); font-size: .95rem; transition: border-color .2s, box-shadow .2s;
+}
+select { padding-right: 1rem; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) calc(50% - 2px), calc(100% - 12px) calc(50% - 2px); background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
+input:focus, select:focus {
+  outline: none; border-color: rgba(168,85,247,.75);
+  box-shadow: 0 0 0 3px rgba(168,85,247,.15);
+}
+.hint { margin-top: .4rem; font-size: .75rem; color: #666; }
+.field-icon {
+  position: absolute; right: .85rem; top: 2.15rem;
+  width: 18px; height: 18px; pointer-events: none;
+}
+.field-msg { font-size: .78rem; margin-top: .35rem; }
+.field-msg.err { color: var(--err); }
+.field-msg.ok { color: var(--ok); }
+.btn {
+  width: 100%; margin-top: .5rem; padding: .95rem 1rem; cursor: pointer; color: #fff;
+  font-size: .85rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  background: linear-gradient(120deg, rgba(91,33,182,.55), rgba(14,116,144,.55));
+  border: 1px solid rgba(34,211,238,.45);
+  clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  transition: box-shadow .2s, transform .2s, opacity .2s;
+}
+.btn:hover:not(:disabled) { box-shadow: 0 0 28px rgba(34,211,238,.25); transform: translateY(-1px); }
+.btn:disabled { opacity: .35; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-row { display: flex; gap: .75rem; margin-top: .5rem; }
+.btn-row .btn { flex: 1; margin-top: 0; }
+.btn-muted {
+  background: transparent; border-color: rgba(255,255,255,.14); color: var(--muted);
+  clip-path: none; border-radius: 8px; letter-spacing: .04em; text-transform: none; font-weight: 500;
+}
+.btn-muted:hover:not(:disabled) { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.35); box-shadow: none; transform: none; }
+.btn-verify {
+  background: linear-gradient(120deg, rgba(91,33,182,.55), rgba(14,116,144,.55));
+  border-color: rgba(168,85,247,.55);
+}
+.links { text-align: center; margin-top: 1.5rem; font-size: .875rem; color: var(--muted); }
+.links a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(34,211,238,.4); }
+.back { display: block; text-align: center; margin-top: 1.75rem; color: var(--muted); text-decoration: none; font-size: .85rem; }
+.back:hover { color: #fff; }
+.review-box {
+  background: rgba(13,18,36,.85); border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px; padding: 1rem; margin-bottom: 1rem; color: var(--muted);
+  font-size: .9rem; line-height: 1.6; font-weight: 300;
+}
+.code-input {
+  letter-spacing: .55em; text-align: center; font-size: 1.35rem; font-weight: 600;
+  padding-left: 1rem !important; padding-right: 1rem !important;
+}
+.attempts { color: var(--muted); font-size: .9rem; margin-bottom: 1rem; }
+.resend {
+  display: inline-block; margin-top: .85rem; color: #c4b5fd;
+  font-size: .875rem; text-decoration: underline; cursor: pointer; background: none; border: none; font: inherit;
+}
+.toast {
+  position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%) translateY(12px);
+  background: #0d1224; border: 1px solid rgba(34,211,238,.2); border-radius: 999px;
+  padding: .65rem 1rem; display: flex; align-items: center; gap: .55rem;
+  opacity: 0; pointer-events: none; transition: .25s; z-index: 80; font-size: .85rem;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
+.flow-map-btn{position:fixed;bottom:1.5rem;right:1.5rem;z-index:90;background:rgba(10,14,28,.92);border:1px solid rgba(34,211,238,.25);border-radius:999px;padding:.65rem 1rem;color:#fff;font:inherit;font-size:.8rem;cursor:pointer}
+.flow-modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);align-items:center;justify-content:center;z-index:100;padding:1.5rem}
+.flow-modal-backdrop.open{display:flex}
+.flow-modal{width:min(520px,100%);background:#0d1224;border:1px solid rgba(34,211,238,.2);border-radius:14px;padding:1.35rem}
+.flow-modal h2{font-weight:600;margin:0 0 .35rem;font-size:1.15rem}
+.flow-modal p{color:#929292;font-size:.85rem;margin:0 0 1rem}
+.flow-grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1rem}
+.flow-grid a{color:#fff;text-decoration:none;padding:.85rem;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#0a0e1a;font-size:.78rem}
+.flow-grid strong{display:block;color:#22d3ee;margin-bottom:.25rem;font-size:.7rem}
+.flow-close{margin-left:auto;display:block;padding:.55rem .9rem;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+
+.logo{display:inline-flex;align-items:center;gap:.55rem;color:#fff;text-decoration:none;font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.05rem;font-weight:500;letter-spacing:-.04em}
+.logo-mark{width:28px;height:28px;flex-shrink:0}
+.logo-word{line-height:1}
+.brand-row{display:flex;align-items:center;justify-content:center;gap:.65rem;margin-bottom:1.5rem}
+</style>
+</head>
+<body>
+<div class="register">
+  <div class="brand-row"><a href="landing-page.html" class="logo"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1.2" transform="rotate(60 16 16)"/>
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#e879f9" stroke-width="1.2" transform="rotate(-60 16 16)"/>
+      <ellipse cx="16" cy="16" rx="11" ry="5" stroke="#22d3ee" stroke-width="1" opacity=".7"/>
+      <circle cx="16" cy="16" r="2.5" fill="#22d3ee"/>
+    </svg>
+    <span class="logo-word">percepta</span>
+  </a></div>
+  <div class="panel">
+  <div class="step-badge" id="step-badge">Step 1 of 6</div>
+
+  <div class="step active" id="step-1">
+    <h1>Set Up Your Organization</h1>
+    <p class="subtitle">We’ll collect basic info to get you started</p>
+    <div class="form-group">
+      <label for="admin-name">Admin Name</label>
+      <input id="admin-name" type="text" placeholder="Your Full Name">
+    </div>
+    <div class="form-group">
+      <label for="org-name">Organization Name</label>
+      <input id="org-name" type="text" placeholder="Your Building/Store Name">
+    </div>
+    <div class="form-group">
+      <label for="phone">Phone Number</label>
+      <input id="phone" type="tel" placeholder="e.g. 6088007184" inputmode="numeric">
+      <p class="hint">We’ll send a verification code to this number</p>
+    </div>
+    <button type="button" class="btn" id="to-2">Next</button>
+  </div>
+
+  <div class="step" id="step-2">
+    <h1>Create Credentials</h1>
+    <p class="subtitle">A username and password to sign back in</p>
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input id="username" type="text" placeholder="Your username" autocomplete="username">
+      <svg class="field-icon" id="user-icon" viewBox="0 0 20 20" fill="none"></svg>
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Create a password" autocomplete="new-password">
+      <svg class="field-icon" id="pass-icon" viewBox="0 0 20 20" fill="none"></svg>
+      <p class="hint">At least 8 characters</p>
+    </div>
+    <div class="form-group">
+      <label for="confirm">Confirm Password</label>
+      <input id="confirm" type="password" placeholder="Confirm password" autocomplete="new-password">
+      <svg class="field-icon" id="confirm-icon" viewBox="0 0 20 20" fill="none"></svg>
+      <p class="field-msg" id="confirm-msg"></p>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-muted" data-goto="1">Back</button>
+      <button type="button" class="btn" id="to-3" disabled>Next</button>
+    </div>
+  </div>
+
+  <div class="step" id="step-3">
+    <h1>Industry</h1>
+    <p class="subtitle">Help us tailor detection defaults</p>
+    <div class="form-group">
+      <label for="industry">Industry</label>
+      <select id="industry">
+        <option value="">Select industry…</option>
+        <option>Retail</option>
+        <option>Healthcare</option>
+        <option>Education</option>
+        <option>Manufacturing</option>
+        <option>Hospitality</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-muted" data-goto="2">Back</button>
+      <button type="button" class="btn" id="to-4">Next</button>
+    </div>
+  </div>
+
+  <div class="step" id="step-4">
+    <h1>Phone Verification</h1>
+    <p class="subtitle" id="phone-sub">Enter the 6-digit code we sent to your phone</p>
+    <p class="attempts">Attempts Remaining: <span id="attempts">3</span></p>
+    <div class="form-group">
+      <input id="code" class="code-input" type="text" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="one-time-code">
+      <p class="hint" style="text-align:center">Try 123456 to verify.</p>
+      <p class="field-msg err" id="code-msg"></p>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-muted" data-goto="3">Back</button>
+      <button type="button" class="btn btn-verify" id="verify-code">Verify Code</button>
+    </div>
+    <button type="button" class="resend" id="resend">Resend Code</button>
+  </div>
+
+  <div class="step" id="step-5">
+    <h1>Camera setup</h1>
+    <p class="subtitle">You can refine this later from the product</p>
+    <div class="form-group">
+      <label for="cameras">Number of cameras</label>
+      <select id="cameras">
+        <option>1 – 5 cameras</option>
+        <option>6 – 10 cameras</option>
+        <option>11 – 25 cameras</option>
+        <option>25+ cameras</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="camera-type">Camera type</label>
+      <select id="camera-type">
+        <option>IP cameras (RTSP)</option>
+        <option>Webcam / USB</option>
+        <option>ONVIF compatible</option>
+        <option>Mixed / Other</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-muted" data-goto="4">Back</button>
+      <button type="button" class="btn" data-goto="6">Next</button>
+    </div>
+  </div>
+
+  <div class="step" id="step-6">
+    <h1>Ready to go</h1>
+    <p class="subtitle">Confirm and create your organization</p>
+    <div class="review-box">
+      By creating an account, you agree to Percepta’s Terms of Service and Privacy Policy.
+      You’ll get a confirmation email after signup.
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-muted" data-goto="5">Back</button>
+      <button type="button" class="btn" id="create-account">Create Account</button>
+    </div>
+  </div>
+  </div>
+
+  <div class="links">Already have an account? <a href="login.html">Log in</a></div>
+  <a href="landing-page.html" class="back">← Back to home</a>
+</div>
+
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toast-text">Code resent</span></div>
+
+<button type="button" class="flow-map-btn" id="flow-open">→ Flow Map</button>
+<div class="flow-modal-backdrop" id="flow-modal" role="dialog" aria-modal="true">
+  <div class="flow-modal">
+    <h2>Flow map — jump to any screen</h2>
+    <p>All pages in this prototype. Use this to test out-of-order.</p>
+    <div class="flow-grid">
+      <a href="landing-page.html"><strong>01</strong>Landing / Onboarding</a>
+      <a href="register.html"><strong>02</strong>Admin Registration (6 steps)</a>
+      <a href="login.html"><strong>03</strong>Login</a>
+      <a href="your-pod.html"><strong>04</strong>Pods (Admin Dashboard)</a>
+      <a href="join.html"><strong>05</strong>Employee Registration</a>
+      <a href="dashboard.html"><strong>06</strong>Dashboard (Live + Alerts)</a>
+      <a href="history.html"><strong>07</strong>Alert History</a>
+      <a href="pod.html"><strong>08</strong>Our Pod / Meet the Team</a>
+    </div>
+    <button type="button" class="flow-close" id="flow-close">Close</button>
+  </div>
+</div>
+
+<script>
+const checkSvg = '<path d="M4 10.5l4 4 8-9" stroke="#4ade80" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+const xSvg = '<path d="M5 5l10 10M15 5L5 15" stroke="#f87171" stroke-width="2" fill="none" stroke-linecap="round"/>';
+
+function go(step) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + step).classList.add('active');
+  document.getElementById('step-badge').textContent = 'Step ' + step + ' of 6';
+  if (step === 4) {
+    const phone = (document.getElementById('phone').value || 'your phone').trim();
+    document.getElementById('phone-sub').textContent = 'Enter the 6-digit code we sent to ' + phone;
+  }
+}
+
+document.querySelectorAll('[data-goto]').forEach(btn => {
+  btn.addEventListener('click', () => go(Number(btn.dataset.goto)));
+});
+document.getElementById('to-2').onclick = () => {
+  const name = document.getElementById('admin-name').value.trim();
+  const org = document.getElementById('org-name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  if (!name || !org || phone.length < 7) {
+    showToast('Fill name, organization, and phone to continue');
+    return;
+  }
+  go(2);
+};
+document.getElementById('to-4').onclick = () => {
+  if (!document.getElementById('industry').value) {
+    showToast('Select an industry to continue');
+    return;
+  }
+  go(4);
+};
+
+function validateCreds() {
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value;
+  const conf = document.getElementById('confirm').value;
+  const userOk = user.length >= 2;
+  const passOk = pass.length >= 8;
+  const match = conf.length > 0 && pass === conf;
+  document.getElementById('user-icon').innerHTML = userOk ? checkSvg : (user ? xSvg : '');
+  document.getElementById('pass-icon').innerHTML = passOk ? checkSvg : (pass ? xSvg : '');
+  document.getElementById('confirm-icon').innerHTML = match ? checkSvg : (conf ? xSvg : '');
+  const msg = document.getElementById('confirm-msg');
+  if (conf && !match) { msg.textContent = "Passwords don't match"; msg.className = 'field-msg err'; }
+  else { msg.textContent = ''; msg.className = 'field-msg'; }
+  document.getElementById('to-3').disabled = !(userOk && passOk && match);
+}
+['username','password','confirm'].forEach(id => {
+  document.getElementById(id).addEventListener('input', validateCreds);
+});
+document.getElementById('to-3').onclick = () => { if (!document.getElementById('to-3').disabled) go(3); };
+
+let attempts = 3;
+const toast = document.getElementById('toast');
+const toastText = document.getElementById('toast-text');
+let toastTimer;
+function showToast(msg) {
+  toastText.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+document.getElementById('code').addEventListener('input', (e) => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+});
+
+document.getElementById('verify-code').onclick = () => {
+  const code = document.getElementById('code').value;
+  const msg = document.getElementById('code-msg');
+  if (code === '123456') {
+    msg.textContent = '';
+    sessionStorage.setItem('percepta_welcome', document.getElementById('admin-name').value.trim() || 'admin');
+    go(5);
+    return;
+  }
+  attempts = Math.max(0, attempts - 1);
+  document.getElementById('attempts').textContent = attempts;
+  msg.textContent = attempts ? 'Invalid code. Try 123456.' : 'No attempts remaining — resend a code.';
+  if (!attempts) showToast('Resend a new code to continue');
+};
+
+document.getElementById('resend').onclick = () => {
+  attempts = 3;
+  document.getElementById('attempts').textContent = '3';
+  document.getElementById('code').value = '';
+  document.getElementById('code-msg').textContent = '';
+  showToast('Code resent');
+};
+
+document.getElementById('create-account').onclick = () => {
+  const name = document.getElementById('admin-name').value.trim() || 'admin';
+  sessionStorage.setItem('percepta_welcome', name);
+  window.location.href = 'dashboard.html';
+};
+
+const fm = document.getElementById('flow-modal');
+document.getElementById('flow-open').onclick = () => fm.classList.add('open');
+document.getElementById('flow-close').onclick = () => fm.classList.remove('open');
+fm.onclick = (e) => { if (e.target === fm) fm.classList.remove('open'); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fm.classList.remove('open'); });
+</script>
+</body>
+</html>
